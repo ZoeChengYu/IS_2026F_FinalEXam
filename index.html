@@ -69,6 +69,12 @@
       </div>
 
       <div class="flex items-center gap-2">
+        <!-- 歷史成績按鈕 -->
+        <button id="historyHeaderBtn" onclick="openHistoryModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 dark:bg-amber-900/30 dark:hover:bg-amber-900/50 text-amber-700 dark:text-amber-300 text-sm font-medium border border-amber-200 dark:border-amber-800 transition" title="查看歷史成績">
+          <span>📊</span>
+          <span class="hidden sm:inline">歷史成績</span>
+        </button>
+
         <!-- 深淺色切換按鈕 -->
         <button id="themeToggleBtn" onclick="toggleTheme()" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition" title="切換深淺色主題">
           <svg id="sunIcon" class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -78,12 +84,6 @@
             <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/>
           </svg>
         </button>
-
-        <!-- 歷史最高分徽章 -->
-        <div class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-50 dark:bg-amber-900/30 border border-amber-200 dark:border-amber-800/60 text-amber-700 dark:text-amber-300 text-xs font-bold">
-          <span>🏆</span>
-          <span>最高：<span id="headerBestScore">--</span> 分</span>
-        </div>
 
         <!-- 手機版題號導覽切換按鈕 (僅作答頁顯示) -->
         <button id="mobileNavBtn" onclick="toggleMobileNav()" class="hidden lg:hidden px-3 py-2 rounded-xl bg-indigo-50 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300 text-sm font-medium border border-indigo-200 dark:border-indigo-800">
@@ -113,22 +113,152 @@
     </div>
   </div>
 
-  <!-- 主內容區 -->
-  <main class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+  <!-- 成績結算報告彈窗 (Score Summary Modal) -->
+  <div id="scoreSummaryModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 overflow-y-auto">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 max-w-2xl w-full p-6 sm:p-8 shadow-2xl fade-in my-auto">
+      <div class="flex items-start justify-between gap-3 mb-4">
+        <div>
+          <span id="summaryModeTag" class="inline-flex px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-100 text-indigo-700 dark:bg-indigo-900/50 dark:text-indigo-300 mb-2">模擬考模式</span>
+          <h3 class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">成績結算報告</h3>
+        </div>
+        <button onclick="closeScoreSummaryModal()" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 hover:text-slate-700 dark:hover:text-white transition" title="關閉彈窗">✕</button>
+      </div>
 
-    <!-- ==================== 1. 首頁 / 模式選擇視圖 ==================== -->
-    <section id="homeView" class="fade-in space-y-6">
-      <!-- 歡迎橫幅 -->
-      <div class="rounded-2xl bg-gradient-to-r from-slate-900 via-indigo-950 to-blue-900 text-white p-6 sm:p-8 shadow-md relative overflow-hidden">
+      <!-- 大字體總分與 SVG 圓環圖 -->
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-6 sm:gap-10 py-4 mb-6 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800 px-6">
+        <!-- 純 SVG 圓環圖 -->
+        <div class="relative w-36 h-36 shrink-0">
+          <svg class="w-full h-full -rotate-90" viewBox="0 0 120 120">
+            <!-- 底環 (未作答) -->
+            <circle cx="60" cy="60" r="50" fill="none" stroke="currentColor" stroke-width="12" class="text-slate-200 dark:text-slate-700"/>
+            <!-- 答錯段 -->
+            <circle id="ringWrong" cx="60" cy="60" r="50" fill="none" stroke="#f43f5e" stroke-width="12" stroke-linecap="butt" stroke-dasharray="0 314.16" stroke-dashoffset="0" class="transition-all duration-700"/>
+            <!-- 答對段 -->
+            <circle id="ringCorrect" cx="60" cy="60" r="50" fill="none" stroke="#10b981" stroke-width="12" stroke-linecap="butt" stroke-dasharray="0 314.16" stroke-dashoffset="0" class="transition-all duration-700"/>
+          </svg>
+          <div class="absolute inset-0 flex flex-col items-center justify-center">
+            <span id="summaryAccuracyBig" class="text-2xl font-bold text-slate-900 dark:text-white">0%</span>
+            <span class="text-[11px] font-medium text-slate-500 dark:text-slate-400">正確率</span>
+          </div>
+        </div>
+
+        <div class="text-center sm:text-left space-y-2">
+          <div class="flex items-baseline justify-center sm:justify-start gap-2">
+            <span id="summaryScoreBig" class="text-4xl sm:text-5xl font-extrabold text-indigo-600 dark:text-indigo-400 tracking-tight">0</span>
+            <span class="text-lg sm:text-xl font-bold text-slate-400">/ <span id="summaryMaxScore">100</span> 分</span>
+          </div>
+          <div id="summaryGradeBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-bold bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">
+            <span>💪</span> 待加強
+          </div>
+          <div class="flex flex-wrap justify-center sm:justify-start gap-x-4 gap-y-1 text-xs text-slate-500 dark:text-slate-400 pt-1">
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>答對 <strong id="summaryCorrectLegend" class="text-slate-800 dark:text-slate-100">0</strong></span>
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>答錯 <strong id="summaryWrongLegend" class="text-slate-800 dark:text-slate-100">0</strong></span>
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-slate-300 dark:bg-slate-600"></span>未答 <strong id="summaryUnansweredLegend" class="text-slate-800 dark:text-slate-100">0</strong></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 分項得分統計卡片 -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
+        <div class="rounded-xl bg-blue-50/70 dark:bg-blue-900/20 border border-blue-100 dark:border-blue-900/40 p-3 text-center">
+          <div class="text-[11px] font-medium text-blue-700 dark:text-blue-300">單選題得分</div>
+          <div id="summaryMcqScore" class="text-lg font-bold text-blue-900 dark:text-blue-100 mt-0.5">0 / 60</div>
+        </div>
+        <div class="rounded-xl bg-teal-50/70 dark:bg-teal-900/20 border border-teal-100 dark:border-teal-900/40 p-3 text-center">
+          <div class="text-[11px] font-medium text-teal-700 dark:text-teal-300">是非題得分</div>
+          <div id="summaryTfScore" class="text-lg font-bold text-teal-900 dark:text-teal-100 mt-0.5">0 / 40</div>
+        </div>
+        <div class="rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800 p-3 text-center">
+          <div class="text-[11px] font-medium text-slate-500 dark:text-slate-400">作答正確率</div>
+          <div id="summaryAccCard" class="text-lg font-bold text-slate-900 dark:text-white mt-0.5">0%</div>
+        </div>
+        <div class="rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800 p-3 text-center">
+          <div class="text-[11px] font-medium text-slate-500 dark:text-slate-400">作答耗時</div>
+          <div id="summaryTimeCard" class="text-lg font-mono font-bold text-indigo-600 dark:text-indigo-400 mt-0.5">00:00</div>
+        </div>
+      </div>
+
+      <!-- 視覺化比例進度條 -->
+      <div class="mb-6">
+        <div class="w-full h-3 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden flex">
+          <div id="barCorrect" class="h-full bg-emerald-500 transition-all duration-700" style="width: 0%"></div>
+          <div id="barWrong" class="h-full bg-rose-500 transition-all duration-700" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- 彈窗操作按鈕 -->
+      <div class="flex flex-wrap justify-center gap-3">
+        <button id="summaryRetryWrongBtn" onclick="closeScoreSummaryModal(); retrySessionWrong();" class="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold shadow-sm transition">
+          一鍵複習錯題
+        </button>
+        <button onclick="closeScoreSummaryModal(); showFullReviewFromModal();" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition">
+          檢視全卷詳解
+        </button>
+        <button onclick="closeScoreSummaryModal(); restartCurrentSession();" class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-sm font-semibold transition">
+          重新測驗
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 歷史成績紀錄彈窗 (History Modal) -->
+  <div id="historyModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 max-w-2xl w-full p-6 shadow-2xl fade-in max-h-[85vh] flex flex-col">
+      <div class="flex items-center justify-between gap-3 mb-4">
+        <div>
+          <h3 class="text-xl font-bold text-slate-900 dark:text-white">📊 歷史成績紀錄</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">紀錄儲存於本機瀏覽器，最多保留最近 50 筆</p>
+        </div>
+        <button onclick="closeHistoryModal()" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 hover:text-slate-700 dark:hover:text-white transition">✕</button>
+      </div>
+
+      <!-- 最高分 / 平均分 / 測驗次數 統計條 -->
+      <div class="grid grid-cols-3 gap-3 mb-4">
+        <div class="rounded-xl bg-indigo-50 dark:bg-indigo-900/30 p-3 text-center border border-indigo-100 dark:border-indigo-800/50">
+          <div class="text-[11px] text-indigo-700 dark:text-indigo-300 font-medium">測驗次數</div>
+          <div id="histTotalCount" class="text-xl font-bold text-indigo-900 dark:text-indigo-100">0 次</div>
+        </div>
+        <div class="rounded-xl bg-emerald-50 dark:bg-emerald-900/30 p-3 text-center border border-emerald-100 dark:border-emerald-800/50">
+          <div class="text-[11px] text-emerald-700 dark:text-emerald-300 font-medium">最高正確率 / 分數</div>
+          <div id="histBestScore" class="text-xl font-bold text-emerald-900 dark:text-emerald-100">-</div>
+        </div>
+        <div class="rounded-xl bg-amber-50 dark:bg-amber-900/30 p-3 text-center border border-amber-100 dark:border-amber-800/50">
+          <div class="text-[11px] text-amber-700 dark:text-amber-300 font-medium">平均正確率</div>
+          <div id="histAvgAcc" class="text-xl font-bold text-amber-900 dark:text-amber-100">-</div>
+        </div>
+      </div>
+
+      <!-- 紀錄列表 -->
+      <div id="historyList" class="flex-1 overflow-y-auto space-y-2.5 pr-1 min-h-[160px]"></div>
+
+      <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
+        <button onclick="confirmClearHistory()" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-900/20 transition">
+          清除全部紀錄
+        </button>
+        <button onclick="closeHistoryModal()" class="px-5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-sm font-semibold text-slate-700 dark:text-slate-200 transition">
+          關閉
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 主內容區 -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- ==================== 1. 首頁視圖 ==================== -->
+    <section id="homeView" class="space-y-6 fade-in">
+      <!-- 歡迎橫幅與統計 -->
+      <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-600 via-indigo-700 to-blue-800 text-white p-6 sm:p-8 shadow-lg">
         <div class="relative z-10 max-w-2xl">
-          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-white/15 backdrop-blur border border-white/20 mb-3">
-            CH10 – CH16 完整題庫
+          <span class="inline-flex items-center px-3 py-1 rounded-full bg-white/15 backdrop-blur text-xs font-semibold mb-3">
+            CH10–16 完整題庫
           </span>
-          <h2 class="text-2xl sm:text-3xl font-bold tracking-tight mb-2">資訊安全期末 100 題模擬刷題</h2>
-          <p class="text-indigo-100 text-sm sm:text-base leading-relaxed">
-            涵蓋網路威脅、防火牆與 IDS、無線網路、行動通訊、P2P/雲端/物聯網、區塊鏈、資料庫與 AI 安全、工控系統安全。自動記錄錯題與收藏，支援鍵盤快捷鍵高速刷題。
+          <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight mb-2">資訊安全 100 題刷題系統</h2>
+          <p class="text-sm sm:text-base text-indigo-100 leading-relaxed">
+            支援即時練習模式、模擬考計分模式、錯題本自動收錄與歷史成績追蹤。
           </p>
         </div>
+
         <!-- 統計小卡 -->
         <div class="relative z-10 mt-6 grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-3xl">
           <div class="rounded-xl bg-white/10 backdrop-blur border border-white/15 p-3">
@@ -153,13 +283,13 @@
       <!-- 刷題設定列 -->
       <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div class="flex flex-wrap items-center gap-3">
-          <span class="text-sm font-semibold text-slate-700 dark:text-slate-200">作答模式：</span>
-          <div class="inline-flex p-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+          <span class="text-sm font-medium text-slate-600 dark:text-slate-300">答題模式：</span>
+          <div class="inline-flex rounded-xl bg-slate-100 dark:bg-slate-800 p-1">
             <button id="modePracticeBtn" onclick="setQuizMode('practice')" class="px-4 py-1.5 rounded-lg text-sm font-medium transition bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm">
-              練習模式（立即看詳解）
+              練習模式（即時對錯）
             </button>
             <button id="modeExamBtn" onclick="setQuizMode('exam')" class="px-4 py-1.5 rounded-lg text-sm font-medium transition text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
-              模擬考模式（交卷後計分）
+              模擬考模式（交卷計分）
             </button>
           </div>
         </div>
@@ -262,77 +392,39 @@
           </ul>
         </div>
       </div>
-
-      <!-- 歷史成績紀錄看板 -->
-      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm">
-        <div class="flex items-center justify-between gap-2 mb-4">
-          <div class="flex items-center gap-2">
-            <span class="text-lg">📊</span>
-            <h3 class="font-bold text-base text-slate-900 dark:text-white">歷史成績紀錄</h3>
-            <span id="bestScorePill" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">尚無紀錄</span>
-          </div>
-          <button onclick="confirmClearHistory()" class="text-xs text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 underline">清空歷史紀錄</button>
-        </div>
-        <div id="historyList" class="text-sm text-slate-500 dark:text-slate-400">
-          尚未有交卷紀錄，完成一次測驗後將自動記錄於此。
-        </div>
-      </div>
     </section>
 
     <!-- ==================== 2. 作答介面視圖 ==================== -->
     <section id="quizView" class="hidden fade-in">
-      <!-- 頂部進度與即時分數統計看板 -->
-      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5 mb-5 shadow-sm space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2 text-sm">
+      <!-- 頂部進度與即時分數狀態列 -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 mb-5 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-sm mb-2.5">
           <div class="flex items-center gap-2">
             <span id="quizModeBadge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-100 text-indigo-700 dark:bg-indigo-900/50 dark:text-indigo-300">練習模式</span>
             <span class="font-bold text-slate-900 dark:text-white">第 <span id="currentQIndexText">1</span> / <span id="totalQCountText">100</span> 題</span>
+            <span id="reviewModeBadge" class="hidden px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">全卷檢討中</span>
           </div>
-          <div class="flex items-center gap-3">
-            <span class="text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300">計時：<strong id="timerText" class="font-mono text-indigo-600 dark:text-indigo-400">00:00</strong></span>
-            <button onclick="confirmResetQuiz()" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 hover:bg-rose-50 dark:bg-slate-800 dark:hover:bg-rose-900/30 text-slate-600 hover:text-rose-600 dark:text-slate-300 dark:hover:text-rose-300 border border-slate-200 dark:border-slate-700 transition">
-              重置作答
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="confirmResetQuiz()" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-rose-50 dark:bg-slate-800 dark:hover:bg-rose-900/30 text-slate-700 hover:text-rose-600 dark:text-slate-200 dark:hover:text-rose-300 border border-slate-200 dark:border-slate-700 transition">
+              <span>↺</span> 重置作答
+            </button>
+            <button type="button" onclick="confirmSubmitQuiz()" class="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition">
+              <span>✓</span> 交卷結算
             </button>
           </div>
         </div>
-
-        <!-- 即時分數統計格 -->
-        <div class="grid grid-cols-2 sm:grid-cols-5 lg:grid-cols-7 gap-2 text-center">
-          <div class="rounded-xl bg-indigo-50/70 dark:bg-indigo-900/25 border border-indigo-100 dark:border-indigo-800/50 p-2">
-            <div class="text-[11px] text-indigo-600 dark:text-indigo-300 font-medium">目前總分</div>
-            <div id="liveScoreText" class="text-sm sm:text-base font-bold text-indigo-700 dark:text-indigo-300">0 / 100</div>
-          </div>
-          <div class="rounded-xl bg-emerald-50/70 dark:bg-emerald-900/20 border border-emerald-100 dark:border-emerald-900/40 p-2">
-            <div class="text-[11px] text-emerald-600 dark:text-emerald-300 font-medium">答對題數</div>
-            <div id="liveCorrectCount" class="text-sm sm:text-base font-bold text-emerald-600 dark:text-emerald-400">0</div>
-          </div>
-          <div class="rounded-xl bg-rose-50/70 dark:bg-rose-900/20 border border-rose-100 dark:border-rose-900/40 p-2">
-            <div class="text-[11px] text-rose-600 dark:text-rose-300 font-medium">答錯題數</div>
-            <div id="liveWrongCount" class="text-sm sm:text-base font-bold text-rose-600 dark:text-rose-400">0</div>
-          </div>
-          <div class="rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/60 p-2">
-            <div class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">未作答</div>
-            <div id="liveUnansweredCount" class="text-sm sm:text-base font-bold text-slate-700 dark:text-slate-200">100</div>
-          </div>
-          <div class="rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/60 p-2">
-            <div class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">即時正確率</div>
-            <div id="liveAccuracyText" class="text-sm sm:text-base font-bold text-emerald-600 dark:text-emerald-400">0%</div>
-          </div>
-          <div class="rounded-xl bg-blue-50/70 dark:bg-blue-900/20 border border-blue-100 dark:border-blue-900/40 p-2">
-            <div class="text-[11px] text-blue-600 dark:text-blue-300 font-medium">單選得分</div>
-            <div id="liveMcqScore" class="text-sm sm:text-base font-bold text-blue-700 dark:text-blue-300">0 / 60</div>
-          </div>
-          <div class="rounded-xl bg-teal-50/70 dark:bg-teal-900/20 border border-teal-100 dark:border-teal-900/40 p-2">
-            <div class="text-[11px] text-teal-600 dark:text-teal-300 font-medium">是非得分</div>
-            <div id="liveTfScore" class="text-sm sm:text-base font-bold text-teal-700 dark:text-teal-300">0 / 40</div>
-          </div>
+        <div class="flex flex-wrap items-center gap-x-3.5 gap-y-1 text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300 mb-2.5">
+          <span id="liveScoreWrapper" class="px-2.5 py-0.5 rounded-lg bg-indigo-50 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300 font-bold">
+            得分：<strong id="liveScoreText">0 / 100</strong> 分
+          </span>
+          <span id="liveCorrectWrapper" class="text-emerald-600 dark:text-emerald-400">對：<strong id="liveCorrectText">0</strong></span>
+          <span id="liveWrongWrapper" class="text-rose-600 dark:text-rose-400">錯：<strong id="liveWrongText">0</strong></span>
+          <span>未答：<strong id="unansweredCountText" class="text-slate-900 dark:text-white">100</strong></span>
+          <span id="liveAccuracyWrapper">正確率：<strong id="liveAccuracyText" class="text-emerald-600 dark:text-emerald-400">0%</strong></span>
+          <span>計時：<strong id="timerText" class="font-mono text-indigo-600 dark:text-indigo-400">00:00</strong></span>
         </div>
-
-        <div class="flex items-center gap-3 text-xs text-slate-500 dark:text-slate-400">
-          <div class="flex-1 h-2.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
-            <div id="progressBar" class="h-full bg-gradient-to-r from-indigo-500 to-blue-600 transition-all duration-300 rounded-full" style="width: 1%;"></div>
-          </div>
-          <span class="shrink-0">已答：<strong id="answeredCountText" class="text-slate-900 dark:text-white">0</strong></span>
+        <div class="w-full h-2.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+          <div id="progressBar" class="h-full bg-gradient-to-r from-indigo-500 to-blue-600 transition-all duration-300 rounded-full" style="width: 1%;"></div>
         </div>
       </div>
 
@@ -384,7 +476,7 @@
 
             <div class="flex items-center gap-2">
               <button id="submitQuizBtn" onclick="confirmSubmitQuiz()" class="px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm transition">
-                交卷結算
+                交卷並計分
               </button>
               <button id="nextBtn" onclick="nextQuestion()" class="px-5 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition">
                 下一題 →
@@ -419,13 +511,10 @@
         <div id="resultIcon" class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-indigo-100 dark:bg-indigo-900/40 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-3xl">
           🏆
         </div>
-        <div class="flex justify-center mb-2">
-          <span id="passStatusBadge" class="px-3.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300">及格</span>
-        </div>
-        <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white mb-1">測驗成績報告 (Score Report)</h2>
+        <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white mb-1">測驗結算報告</h2>
         <p id="resultSubtitle" class="text-sm text-slate-500 dark:text-slate-400 mb-6">辛苦了！以下為本次作答統計</p>
 
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mb-6">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mb-8">
           <div class="rounded-xl bg-slate-50 dark:bg-slate-800/60 p-4 border border-slate-100 dark:border-slate-800">
             <div class="text-xs text-slate-500 dark:text-slate-400 mb-1">總分</div>
             <div id="resScore" class="text-2xl sm:text-3xl font-bold text-indigo-600 dark:text-indigo-400">0</div>
@@ -435,8 +524,12 @@
             <div id="resCorrect" class="text-2xl sm:text-3xl font-bold text-emerald-600 dark:text-emerald-400">0</div>
           </div>
           <div class="rounded-xl bg-rose-50/70 dark:bg-rose-900/20 p-4 border border-rose-100 dark:border-rose-900/40">
-            <div class="text-xs text-rose-700 dark:text-rose-300 mb-1">答錯 / 未答</div>
+            <div class="text-xs text-rose-700 dark:text-rose-300 mb-1">答錯題數</div>
             <div id="resWrong" class="text-2xl sm:text-3xl font-bold text-rose-600 dark:text-rose-400">0</div>
+          </div>
+          <div class="rounded-xl bg-slate-50 dark:bg-slate-800/60 p-4 border border-slate-100 dark:border-slate-800">
+            <div class="text-xs text-slate-500 dark:text-slate-400 mb-1">未作答</div>
+            <div id="resUnanswered" class="text-2xl sm:text-3xl font-bold text-slate-700 dark:text-slate-200">0</div>
           </div>
           <div class="rounded-xl bg-slate-50 dark:bg-slate-800/60 p-4 border border-slate-100 dark:border-slate-800">
             <div class="text-xs text-slate-500 dark:text-slate-400 mb-1">正確率 / 耗時</div>
@@ -445,34 +538,12 @@
           </div>
         </div>
 
-        <!-- 分題型得分明細與進度條 -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-left mb-8">
-          <div class="rounded-xl bg-blue-50/60 dark:bg-blue-900/15 border border-blue-100 dark:border-blue-900/40 p-4">
-            <div class="flex justify-between items-center text-sm font-bold text-blue-800 dark:text-blue-300 mb-2">
-              <span>單選題得分明細</span>
-              <span id="resMcqText">0 / 0</span>
-            </div>
-            <div class="w-full h-2.5 rounded-full bg-blue-100 dark:bg-blue-950 overflow-hidden">
-              <div id="resMcqBar" class="h-full bg-blue-600 rounded-full transition-all duration-500" style="width: 0%;"></div>
-            </div>
-          </div>
-          <div class="rounded-xl bg-teal-50/60 dark:bg-teal-900/15 border border-teal-100 dark:border-teal-900/40 p-4">
-            <div class="flex justify-between items-center text-sm font-bold text-teal-800 dark:text-teal-300 mb-2">
-              <span>是非題得分明細</span>
-              <span id="resTfText">0 / 0</span>
-            </div>
-            <div class="w-full h-2.5 rounded-full bg-teal-100 dark:bg-teal-950 overflow-hidden">
-              <div id="resTfBar" class="h-full bg-teal-500 rounded-full transition-all duration-500" style="width: 0%;"></div>
-            </div>
-          </div>
-        </div>
-
         <div class="flex flex-wrap justify-center gap-3">
-          <button id="retryWrongBtn" onclick="retrySessionWrong()" class="px-5 py-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold shadow-sm transition">
-            檢視錯題 / 重練錯題
+          <button id="retryWrongBtn" onclick="openReviewFromResult('wrong')" class="px-5 py-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold shadow-sm transition">
+            檢視錯題與詳解
           </button>
-          <button onclick="toggleReviewList()" class="px-5 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition">
-            全部重新檢查
+          <button onclick="openReviewFromResult('all')" class="px-5 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition">
+            檢視全部題目與詳解
           </button>
           <button onclick="restartSameSession()" class="px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm transition">
             再考一次
@@ -622,13 +693,14 @@
     let state = {
       view: 'home',            // 'home' | 'quiz' | 'result'
       quizMode: 'practice',    // 'practice' | 'exam'
-      lastScope: 'all',        // 記錄上次範圍供「再考一次」
+      currentScope: 'all',     // 'all' | 'mcq' | 'tf' | 'wrong' | 'bookmark'
+      isSubmitted: false,      // 模擬考交卷後解鎖全卷對錯與詳解
       sessionQuestions: [],    // 當前測驗題目陣列
       currentIndex: 0,         // 目前題目索引
       answers: {},             // { [questionId]: 'A' | 'B' | 'C' | 'D' | 'T' | 'F' }
       wrongIds: new Set(),     // 錯題本 ID 集合
       bookmarkIds: new Set(),  // 收藏 ID 集合
-      history: [],             // 歷史成績陣列
+      historyRecords: [],      // 歷史成績陣列
       timerSeconds: 0,
       timerInterval: null,
       sessionWrongIds: []      // 本次結算答錯的題目 ID
@@ -651,73 +723,37 @@
         const h = JSON.parse(localStorage.getItem(STORAGE_KEYS.HISTORY) || '[]');
         state.wrongIds = new Set(Array.isArray(w) ? w : []);
         state.bookmarkIds = new Set(Array.isArray(b) ? b : []);
-        state.history = Array.isArray(h) ? h : [];
+        state.historyRecords = Array.isArray(h) ? h : [];
       } catch (e) {
         state.wrongIds = new Set();
         state.bookmarkIds = new Set();
-        state.history = [];
+        state.historyRecords = [];
       }
 
       updateHomeCounts();
-      renderHistory();
       window.addEventListener('keydown', handleKeydown);
     }
 
-    function saveHistory() {
-      localStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify(state.history.slice(0, 10)));
-      renderHistory();
+    function restartCurrentSession() {
+      startQuiz(state.currentScope || 'all');
     }
 
-    function renderHistory() {
-      const container = document.getElementById('historyList');
-      const pill = document.getElementById('bestScorePill');
-      const headerBest = document.getElementById('headerBestScore');
-
-      if (!state.history.length) {
-        pill.textContent = '尚無紀錄';
-        headerBest.textContent = '--';
-        container.innerHTML = '<p class="text-sm text-slate-500 dark:text-slate-400">尚未有交卷紀錄，完成一次測驗後將自動記錄於此。</p>';
+    function confirmResetQuiz() {
+      if (state.view !== 'quiz' || state.sessionQuestions.length === 0) {
+        showToast('目前沒有進行中的測驗');
         return;
       }
-
-      const best = Math.max(...state.history.map(r => r.score));
-      pill.textContent = `歷史最高：${best} 分`;
-      headerBest.textContent = best;
-
-      container.innerHTML = `
-        <div class="overflow-x-auto">
-          <table class="w-full text-left text-xs sm:text-sm">
-            <thead class="text-slate-400 border-b border-slate-100 dark:border-slate-800">
-              <tr>
-                <th class="py-2 pr-3 font-medium">日期時間</th>
-                <th class="py-2 px-3 font-medium">模式</th>
-                <th class="py-2 px-3 font-medium">總分</th>
-                <th class="py-2 px-3 font-medium">正確率</th>
-                <th class="py-2 pl-3 font-medium text-right">耗時</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
-              ${state.history.slice(0, 5).map(item => `
-                <tr>
-                  <td class="py-2.5 pr-3 text-slate-600 dark:text-slate-300 font-mono text-xs">${item.date}</td>
-                  <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-xs">${item.modeLabel}</span></td>
-                  <td class="py-2.5 px-3 font-bold ${item.accuracy >= 60 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">${item.score} / ${item.total}</td>
-                  <td class="py-2.5 px-3 text-slate-700 dark:text-slate-200">${item.accuracy}%</td>
-                  <td class="py-2.5 pl-3 text-right font-mono text-slate-500">${item.duration}</td>
-                </tr>
-              `).join('')}
-            </tbody>
-          </table>
-        </div>
-      `;
-    }
-
-    function confirmClearHistory() {
-      if (!state.history.length) return showToast('目前沒有歷史成績紀錄');
-      openModal('清空歷史紀錄', '確定要清除所有歷史成績與最高分紀錄嗎？', () => {
-        state.history = [];
-        saveHistory();
-        showToast('已清空歷史成績紀錄');
+      openModal('重置作答', '確定要清空目前的作答進度與計時嗎？', () => {
+        state.answers = {};
+        state.currentIndex = 0;
+        state.isSubmitted = false;
+        state.timerSeconds = 0;
+        updateTimerDisplay();
+        startTimer();
+        renderQuestion();
+        renderNavGrid();
+        updateQuizHeader();
+        showToast('已重置作答進度');
       });
     }
 
@@ -762,8 +798,9 @@
       document.getElementById('confirmModal').classList.remove('hidden');
       document.getElementById('confirmModal').classList.add('flex');
       document.getElementById('modalConfirmBtn').onclick = () => {
+        const cb = modalCallback;
         closeModal();
-        if (modalCallback) modalCallback();
+        if (cb) cb();
       };
     }
 
@@ -815,8 +852,9 @@
         pool = shuffleArray(pool);
       }
 
-      state.lastScope = scope;
       state.sessionQuestions = pool;
+      state.currentScope = scope;
+      state.isSubmitted = false;
       state.currentIndex = 0;
       state.answers = {};
       state.timerSeconds = 0;
@@ -825,23 +863,6 @@
       renderQuestion();
       renderNavGrid();
       updateQuizHeader();
-    }
-
-    function confirmResetQuiz() {
-      openModal('重置作答', '確定要清空本次所有作答與分數並重新計時嗎？', () => {
-        state.answers = {};
-        state.currentIndex = 0;
-        state.timerSeconds = 0;
-        startTimer();
-        renderQuestion();
-        renderNavGrid();
-        updateQuizHeader();
-        showToast('已重置作答與分數');
-      });
-    }
-
-    function restartSameSession() {
-      startQuiz(state.lastScope || 'all');
     }
 
     function confirmClearWrong() {
@@ -933,7 +954,7 @@
       container.innerHTML = '';
 
       const userAns = state.answers[q.id];
-      const showResult = state.quizMode === 'practice' && userAns !== undefined;
+      const showResult = (state.quizMode === 'practice' && userAns !== undefined) || state.isSubmitted;
 
       const choices = q.type === 'mcq'
         ? q.options.map((text, i) => ({ key: ['A', 'B', 'C', 'D'][i], label: text, hint: i + 1 }))
@@ -1010,7 +1031,7 @@
       // 控制按鈕狀態
       document.getElementById('prevBtn').disabled = state.currentIndex === 0;
       const isLast = state.currentIndex === state.sessionQuestions.length - 1;
-      document.getElementById('nextBtn').textContent = isLast ? '前往交卷 →' : '下一題 →';
+      document.getElementById('nextBtn').textContent = isLast ? '交卷並查看成績 →' : '下一題 →';
 
       renderNavGrid();
       updateQuizHeader();
@@ -1020,8 +1041,8 @@
       const q = state.sessionQuestions[state.currentIndex];
       if (!q) return;
 
-      // 練習模式已答題者不重複覆寫
-      if (state.quizMode === 'practice' && state.answers[q.id] !== undefined) return;
+      // 練習模式已答題或已交卷檢討時不覆寫
+      if ((state.quizMode === 'practice' && state.answers[q.id] !== undefined) || state.isSubmitted) return;
 
       state.answers[q.id] = key;
 
@@ -1077,45 +1098,38 @@
       const answered = Object.keys(state.answers).length;
       const unanswered = total - answered;
       const pct = Math.round(((state.currentIndex + 1) / total) * 100);
-
       document.getElementById('progressBar').style.width = `${pct}%`;
-      document.getElementById('answeredCountText').textContent = answered;
-      document.getElementById('liveUnansweredCount').textContent = unanswered;
+      document.getElementById('unansweredCountText').textContent = unanswered;
       document.getElementById('quizModeBadge').textContent = state.quizMode === 'practice' ? '練習模式' : '模擬考模式';
+      document.getElementById('reviewModeBadge').classList.toggle('hidden', !state.isSubmitted);
 
-      const mcqTotal = state.sessionQuestions.filter(q => q.type === 'mcq').length;
-      const tfTotal = state.sessionQuestions.filter(q => q.type === 'tf').length;
+      // 動態計算答對/答錯/得分（練習模式與交卷後即時顯示）
+      const showScore = state.quizMode === 'practice' || state.isSubmitted;
+      let correct = 0;
+      let wrong = 0;
+      state.sessionQuestions.forEach(q => {
+        const ua = state.answers[q.id];
+        if (ua !== undefined) {
+          if (ua === q.ans) correct++;
+          else wrong++;
+        }
+      });
 
-      if (state.quizMode === 'practice') {
-        let correct = 0, wrong = 0, mcqCorrect = 0, tfCorrect = 0;
-        state.sessionQuestions.forEach(q => {
-          const ans = state.answers[q.id];
-          if (ans !== undefined) {
-            if (ans === q.ans) {
-              correct++;
-              if (q.type === 'mcq') mcqCorrect++;
-              else tfCorrect++;
-            } else {
-              wrong++;
-            }
-          }
-        });
-        const acc = answered > 0 ? Math.round((correct / answered) * 100) : 0;
+      document.getElementById('liveScoreWrapper').classList.toggle('hidden', !showScore);
+      document.getElementById('liveCorrectWrapper').classList.toggle('hidden', !showScore);
+      document.getElementById('liveWrongWrapper').classList.toggle('hidden', !showScore);
+      document.getElementById('liveAccuracyWrapper').classList.toggle('hidden', !showScore);
+
+      if (showScore) {
         document.getElementById('liveScoreText').textContent = `${correct} / ${total}`;
-        document.getElementById('liveCorrectCount').textContent = correct;
-        document.getElementById('liveWrongCount').textContent = wrong;
+        document.getElementById('liveCorrectText').textContent = correct;
+        document.getElementById('liveWrongText').textContent = wrong;
+        const acc = answered > 0 ? Math.round((correct / answered) * 100) : 0;
         document.getElementById('liveAccuracyText').textContent = `${acc}%`;
-        document.getElementById('liveMcqScore').textContent = `${mcqCorrect} / ${mcqTotal}`;
-        document.getElementById('liveTfScore').textContent = `${tfCorrect} / ${tfTotal}`;
-      } else {
-        // 模擬考模式隱藏即時對錯與分數，僅顯示已答/未答狀態
-        document.getElementById('liveScoreText').textContent = `交卷計算`;
-        document.getElementById('liveCorrectCount').textContent = `--`;
-        document.getElementById('liveWrongCount').textContent = `--`;
-        document.getElementById('liveAccuracyText').textContent = `--`;
-        document.getElementById('liveMcqScore').textContent = `-- / ${mcqTotal}`;
-        document.getElementById('liveTfScore').textContent = `-- / ${tfTotal}`;
       }
+
+      const submitBtn = document.getElementById('submitQuizBtn');
+      submitBtn.textContent = state.isSubmitted ? '查看成績報告' : '交卷並計分';
     }
 
     function renderNavGrid() {
@@ -1129,13 +1143,15 @@
 
         let cls = 'relative h-9 rounded-lg text-xs font-bold transition flex items-center justify-center border ';
         if (userAns !== undefined) {
-          if (state.quizMode === 'practice') {
+          if (state.quizMode === 'practice' || state.isSubmitted) {
             cls += userAns === q.ans
               ? 'bg-emerald-500 text-white border-emerald-600'
               : 'bg-rose-500 text-white border-rose-600';
           } else {
             cls += 'bg-indigo-600 text-white border-indigo-700';
           }
+        } else if (state.isSubmitted) {
+          cls += 'bg-rose-100 dark:bg-rose-900/30 text-rose-700 dark:text-rose-300 border-rose-300 dark:border-rose-800';
         } else {
           cls += 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700';
         }
@@ -1204,18 +1220,67 @@
 
     // 10. 交卷與結算
     function confirmSubmitQuiz() {
+      if (state.isSubmitted) {
+        finishQuiz();
+        return;
+      }
+      const unanswered = state.sessionQuestions.length - Object.keys(state.answers).length;
+      const msg = unanswered > 0
+        ? `您還有 ${unanswered} 題尚未作答，確定要現在交卷並進行計分結算嗎？`
+        : '所有題目已作答完畢，確定要交卷並查看成績報告嗎？';
+      openModal('交卷結算', msg, () => {
+        finishQuiz();
+      });
+    }
+
+    function getScopeLabel(scope) {
+      const map = {
+        all: '全部練習 (100題)',
+        mcq: '單選題專練',
+        tf: '是非題專練',
+        wrong: '錯題本複習',
+        bookmark: '收藏題複習'
+      };
+      return map[scope] || '全部練習';
+    }
+
+    function calculateCurrentStats() {
       const total = state.sessionQuestions.length;
-      const answered = Object.keys(state.answers).length;
-      const msg = answered < total
-        ? `尚有 ${total - answered} 題未作答，確定要現在交卷結算嗎？`
-        : '已完成所有題目，確定要交卷結算嗎？';
-      openModal('交卷確認', msg, finishQuiz);
+      let correct = 0;
+      let wrong = 0;
+      let unanswered = 0;
+      let mcqCorrect = 0, mcqTotal = 0;
+      let tfCorrect = 0, tfTotal = 0;
+      const wrongIds = [];
+
+      state.sessionQuestions.forEach(q => {
+        const userAns = state.answers[q.id];
+        if (q.type === 'mcq') mcqTotal++;
+        else tfTotal++;
+
+        if (userAns === undefined) {
+          unanswered++;
+          wrongIds.push(q.id);
+        } else if (userAns === q.ans) {
+          correct++;
+          if (q.type === 'mcq') mcqCorrect++;
+          else tfCorrect++;
+        } else {
+          wrong++;
+          wrongIds.push(q.id);
+        }
+      });
+
+      const acc = total > 0 ? Math.round((correct / total) * 100) : 0;
+      return { total, correct, wrong, unanswered, mcqCorrect, mcqTotal, tfCorrect, tfTotal, acc, wrongIds };
     }
 
     function finishQuiz() {
       stopTimer();
       const total = state.sessionQuestions.length;
       let correct = 0;
+      let wrongOnly = 0;
+      let unanswered = 0;
       let mcqCorrect = 0, mcqTotal = 0;
       let tfCorrect = 0, tfTotal = 0;
       state.sessionWrongIds = [];
@@ -1225,7 +1290,11 @@
         else tfTotal++;
 
         const userAns = state.answers[q.id];
-        if (userAns === q.ans) {
+        if (userAns === undefined) {
+          unanswered++;
+          state.sessionWrongIds.push(q.id);
+          state.wrongIds.add(q.id);
+        } else if (userAns === q.ans) {
           correct++;
           if (q.type === 'mcq') mcqCorrect++;
           else tfCorrect++;
@@ -1234,13 +1303,13 @@
             state.wrongIds.delete(q.id);
           }
         } else {
+          wrongOnly++;
           state.sessionWrongIds.push(q.id);
           state.wrongIds.add(q.id);
         }
       });
       saveWrongIds();
 
-      const wrong = total - correct;
       const acc = total > 0 ? Math.round((correct / total) * 100) : 0;
       const isPass = acc >= 60;
       const durationStr = formatTime(state.timerSeconds);
@@ -1248,28 +1317,32 @@
       // 儲存歷史成績
       const now = new Date();
       const dateStr = `${now.getMonth() + 1}/${now.getDate()} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-      state.history.unshift({
-        date: dateStr,
-        modeLabel: state.quizMode === 'practice' ? '練習模式' : '模擬考',
+      saveHistoryRecord({
+        timestamp: dateStr,
+        mode: state.quizMode === 'practice' ? '練習模式' : '模擬考',
+        scope: getScopeLabel(state.currentScope),
         score: correct,
-        total,
+        maxScore: total,
         accuracy: acc,
-        duration: durationStr
+        time: durationStr
       });
-      saveHistory();
 
       // 更新成績報告面板 UI
+      state.isSubmitted = true;
       document.getElementById('resScore').textContent = `${correct} / ${total}`;
       document.getElementById('resCorrect').textContent = correct;
-      document.getElementById('resWrong').textContent = wrong;
+      document.getElementById('resWrong').textContent = wrongOnly;
+      document.getElementById('resUnanswered').textContent = unanswered;
       document.getElementById('resAccuracy').textContent = `${acc}%`;
       document.getElementById('resTime').textContent = durationStr;
 
       const passBadge = document.getElementById('passStatusBadge');
-      passBadge.textContent = isPass ? '✅ 及格 (PASS)' : '❌ 未及格 (NEED REVIEW)';
-      passBadge.className = isPass
-        ? 'px-3.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300'
-        : 'px-3.5 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300';
+      if (passBadge) {
+        passBadge.textContent = isPass ? '✅ 通過及格 (PASS)' : '❌ 尚未及格 (NEED REVIEW)';
+        passBadge.className = isPass
+          ? 'px-3.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300'
+          : 'px-3.5 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300';
+      }
 
       document.getElementById('resultIcon').textContent = acc >= 80 ? '🏆' : isPass ? '👍' : '💪';
       document.getElementById('resultSubtitle').textContent = acc >= 80
@@ -1278,25 +1351,38 @@
         ? '恭喜及格！再針對錯題細節加強就能更穩。'
         : '尚未達及格門檻（60%），建議重練錯題本並詳讀解析。';
 
-      // 分題型得分明細與進度條
-      document.getElementById('resMcqText').textContent = `${mcqCorrect} / ${mcqTotal} 分`;
-      document.getElementById('resMcqBar').style.width = `${mcqTotal ? Math.round((mcqCorrect / mcqTotal) * 100) : 0}%`;
-      document.getElementById('resTfText').textContent = `${tfCorrect} / ${tfTotal} 分`;
-      document.getElementById('resTfBar').style.width = `${tfTotal ? Math.round((tfCorrect / tfTotal) * 100) : 0}%`;
+      // 分題型得分明細與進度條（若元素存在才更新）
+      const resMcqText = document.getElementById('resMcqText');
+      const resMcqBar = document.getElementById('resMcqBar');
+      const resTfText = document.getElementById('resTfText');
+      const resTfBar = document.getElementById('resTfBar');
+      if (resMcqText) resMcqText.textContent = `${mcqCorrect} / ${mcqTotal} 分`;
+      if (resMcqBar) resMcqBar.style.width = `${mcqTotal ? Math.round((mcqCorrect / mcqTotal) * 100) : 0}%`;
+      if (resTfText) resTfText.textContent = `${tfCorrect} / ${tfTotal} 分`;
+      if (resTfBar) resTfBar.style.width = `${tfTotal ? Math.round((tfCorrect / tfTotal) * 100) : 0}%`;
 
       document.getElementById('retryWrongBtn').classList.toggle('hidden', state.sessionWrongIds.length === 0);
       document.getElementById('reviewListContainer').classList.add('hidden');
       switchView('result');
+      openScoreSummaryModal({
+        total,
+        correct,
+        wrong: wrongOnly,
+        unanswered,
+        mcqCorrect,
+        mcqTotal,
+        tfCorrect,
+        tfTotal,
+        acc,
+        wrongIds: state.sessionWrongIds
+      });
     }
 
-    function retrySessionWrong() {
-      const pool = QUESTIONS.filter(q => state.sessionWrongIds.includes(q.id));
-      if (pool.length === 0) return;
-      state.sessionQuestions = pool;
-      state.currentIndex = 0;
+    function restartSameSession() {
       state.answers = {};
+      state.currentIndex = 0;
+      state.isSubmitted = false;
       state.timerSeconds = 0;
-      state.quizMode = 'practice';
       startTimer();
       switchView('quiz');
       renderQuestion();
@@ -1304,42 +1390,158 @@
       updateQuizHeader();
     }
 
-    function toggleReviewList() {
-      const box = document.getElementById('reviewListContainer');
-      const isHidden = box.classList.contains('hidden');
-      box.classList.toggle('hidden');
-      if (isHidden) {
-        renderReviewList('all');
-        box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    function retrySessionWrong() {
+      const wrongSet = new Set(state.sessionWrongIds);
+      const pool = state.sessionQuestions.filter(q => wrongSet.has(q.id));
+      if (pool.length === 0) {
+        showToast('本次測驗沒有錯題！');
+        return;
       }
+      state.sessionQuestions = pool;
+      state.currentScope = 'wrong';
+      state.answers = {};
+      state.currentIndex = 0;
+      state.isSubmitted = false;
+      state.timerSeconds = 0;
+      startTimer();
+      switchView('quiz');
+      renderQuestion();
+      renderNavGrid();
+      updateQuizHeader();
     }
 
-    function renderReviewList(filter) {
-      const container = document.getElementById('reviewItems');
-      container.innerHTML = '';
+    function getGradeInfo(acc) {
+      if (acc >= 90) return { label: '卓越表現', icon: '🏆', cls: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300' };
+      if (acc >= 80) return { label: '優秀通過', icon: '🌟', cls: 'bg-indigo-100 text-indigo-800 dark:bg-indigo-900/40 dark:text-indigo-300' };
+      if (acc >= 60) return { label: '及格通過', icon: '👍', cls: 'bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300' };
+      return { label: '待加強', icon: '💪', cls: 'bg-rose-100 text-rose-800 dark:bg-rose-900/40 dark:text-rose-300' };
+    }
 
-      state.sessionQuestions.forEach((q, idx) => {
-        const userAns = state.answers[q.id];
-        const isCorrect = userAns === q.ans;
-        if (filter === 'wrong' && isCorrect) return;
+    function openScoreSummaryModal(stats) {
+      document.getElementById('summaryModeTag').textContent = `${state.quizMode === 'practice' ? '練習模式' : '模擬考模式'} ｜ ${getScopeLabel(state.currentScope)}`;
+      document.getElementById('summaryScoreBig').textContent = stats.correct;
+      document.getElementById('summaryMaxScore').textContent = stats.total;
+      document.getElementById('summaryAccuracyBig').textContent = `${stats.acc}%`;
+      document.getElementById('summaryCorrectLegend').textContent = stats.correct;
+      document.getElementById('summaryWrongLegend').textContent = stats.wrong;
+      document.getElementById('summaryUnansweredLegend').textContent = stats.unanswered;
 
-        const card = document.createElement('div');
-        card.className = `bg-white dark:bg-slate-900 rounded-xl border p-4 sm:p-5 ${isCorrect ? 'border-emerald-200 dark:border-emerald-900/50' : 'border-rose-200 dark:border-rose-900/50'}`;
-        card.innerHTML = `
-          <div class="flex items-start justify-between gap-2 mb-2">
-            <span class="text-xs font-bold ${isCorrect ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">
-              ${isCorrect ? '✅ 答對' : '❌ 答錯 / 未答'} ｜ 第 ${idx + 1} 題 (題庫 #${q.id})
-            </span>
-            <span class="text-xs text-slate-500">
-              您的答案：<strong>${userAns || '未答'}</strong> ｜ 正確答案：<strong class="text-emerald-600 dark:text-emerald-400">${q.ans}</strong>
-            </span>
+      document.getElementById('summaryMcqScore').textContent = stats.mcqTotal > 0 ? `${stats.mcqCorrect} / ${stats.mcqTotal}` : '—';
+      document.getElementById('summaryTfScore').textContent = stats.tfTotal > 0 ? `${stats.tfCorrect} / ${stats.tfTotal}` : '—';
+      document.getElementById('summaryAccCard').textContent = `${stats.acc}%`;
+      document.getElementById('summaryTimeCard').textContent = formatTime(state.timerSeconds);
+
+      const grade = getGradeInfo(stats.acc);
+      const badge = document.getElementById('summaryGradeBadge');
+      badge.className = `inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-bold ${grade.cls}`;
+      badge.innerHTML = `<span>${grade.icon}</span> ${grade.label}`;
+
+      // 視覺化圓環圖與比例條
+      const circumference = 2 * Math.PI * 50; // ≈ 314.16
+      const correctPct = stats.total > 0 ? stats.correct / stats.total : 0;
+      const wrongPct = stats.total > 0 ? stats.wrong / stats.total : 0;
+      const correctLen = correctPct * circumference;
+      const wrongLen = wrongPct * circumference;
+
+      document.getElementById('ringCorrect').setAttribute('stroke-dasharray', `${correctLen} ${circumference}`);
+      document.getElementById('ringCorrect').setAttribute('stroke-dashoffset', '0');
+      document.getElementById('ringWrong').setAttribute('stroke-dasharray', `${wrongLen} ${circumference}`);
+      document.getElementById('ringWrong').setAttribute('stroke-dashoffset', `${-correctLen}`);
+
+      document.getElementById('barCorrect').style.width = `${(correctPct * 100).toFixed(1)}%`;
+      document.getElementById('barWrong').style.width = `${(wrongPct * 100).toFixed(1)}%`;
+
+      document.getElementById('summaryRetryWrongBtn').classList.toggle('hidden', stats.wrongIds.length === 0);
+
+      const modal = document.getElementById('scoreSummaryModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeScoreSummaryModal() {
+      const modal = document.getElementById('scoreSummaryModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function showFullReviewFromModal() {
+      const stats = calculateCurrentStats();
+      document.getElementById('resScore').textContent = `${stats.correct} / ${stats.total}`;
+      document.getElementById('resCorrect').textContent = stats.correct;
+      document.getElementById('resWrong').textContent = stats.wrong + stats.unanswered;
+      document.getElementById('resAccuracy').textContent = `${stats.acc}%`;
+      document.getElementById('resTime').textContent = formatTime(state.timerSeconds);
+      const grade = getGradeInfo(stats.acc);
+      document.getElementById('resultIcon').textContent = grade.icon;
+      document.getElementById('resultSubtitle').textContent = `${grade.label}！以下為本次全卷詳解檢討`;
+      document.getElementById('retryWrongBtn').classList.toggle('hidden', stats.wrongIds.length === 0);
+      document.getElementById('reviewListContainer').classList.remove('hidden');
+      renderReviewList('all');
+      switchView('result');
+    }
+
+    // 11. 歷史成績紀錄管理
+    function saveHistoryRecord(record) {
+      state.historyRecords.unshift(record);
+      if (state.historyRecords.length > 50) state.historyRecords.pop();
+      localStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify(state.historyRecords));
+    }
+
+    function openHistoryModal() {
+      renderHistoryList();
+      const modal = document.getElementById('historyModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeHistoryModal() {
+      const modal = document.getElementById('historyModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function renderHistoryList() {
+      const list = document.getElementById('historyList');
+      const recs = state.historyRecords;
+      document.getElementById('histTotalCount').textContent = `${recs.length} 次`;
+
+      if (recs.length === 0) {
+        document.getElementById('histBestScore').textContent = '-';
+        document.getElementById('histAvgAcc').textContent = '-';
+        list.innerHTML = `<div class="text-center py-10 text-sm text-slate-400">尚無歷史測驗紀錄，快去完成一次測驗吧！</div>`;
+        return;
+      }
+
+      const best = recs.reduce((a, b) => (b.accuracy > a.accuracy ? b : a), recs[0]);
+      const avgAcc = Math.round(recs.reduce((s, r) => s + r.accuracy, 0) / recs.length);
+      document.getElementById('histBestScore').textContent = `${best.accuracy}% (${best.score}/${best.maxScore})`;
+      document.getElementById('histAvgAcc').textContent = `${avgAcc}%`;
+
+      list.innerHTML = recs.map(r => {
+        const g = getGradeInfo(r.accuracy);
+        return `
+          <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 p-3.5 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-bold px-2 py-0.5 rounded-md ${g.cls}">${g.icon} ${r.accuracy}%</span>
+                <span class="text-sm font-bold text-slate-900 dark:text-white">${r.score} / ${r.maxScore} 分</span>
+                <span class="text-xs text-slate-500 dark:text-slate-400">${r.scope}</span>
+              </div>
+              <div class="text-[11px] text-slate-400 mt-1">${r.timestamp} ｜ ${r.mode}</div>
+            </div>
+            <div class="text-xs font-mono font-semibold text-indigo-600 dark:text-indigo-400">⏱ ${r.time}</div>
           </div>
-          <p class="text-sm sm:text-base font-semibold text-slate-900 dark:text-white mb-2">${q.q}</p>
-          <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-slate-800/60 p-3 rounded-lg">
-            <strong>詳解：</strong>${q.exp}
-          </p>
         `;
-        container.appendChild(card);
+      }).join('');
+    }
+
+    function confirmClearHistory() {
+      if (state.historyRecords.length === 0) return showToast('目前沒有歷史紀錄');
+      openModal('清除歷史成績', '確定要清除所有已儲存的歷史測驗成績嗎？', () => {
+        state.historyRecords = [];
+        localStorage.removeItem(STORAGE_KEYS.HISTORY);
+        renderHistoryList();
+        showToast('已清除全部歷史紀錄');
       });
     }
 
