@@ -1,0 +1,1116 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>資訊安全 100 題刷題系統 (CH10–16)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans TC"', 'Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              200: '#c7d2fe',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              800: '#3730a3',
+              900: '#312e81',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <!-- Google Fonts: Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* 自訂捲軸樣式 */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    .dark ::-webkit-scrollbar-thumb { background: #475569; }
+    .fade-in { animation: fadeIn 0.25s ease-out; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    /* 避免雙擊選取文字 */
+    .no-select { user-select: none; -webkit-user-select: none; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200 antialiased">
+
+  <!-- 頂部導覽列 -->
+  <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 cursor-pointer" onclick="goHome()" title="返回首頁">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-blue-700 flex items-center justify-center text-white shadow-sm">
+          <!-- 盾牌 SVG 圖示 -->
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="font-bold text-base sm:text-lg leading-tight text-slate-900 dark:text-white">資訊安全 100 題刷題</h1>
+          <p class="text-xs text-slate-500 dark:text-slate-400">範圍：CH10–16 ｜ 單選 60 題、是非 40 題</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <!-- 深淺色切換按鈕 -->
+        <button id="themeToggleBtn" onclick="toggleTheme()" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition" title="切換深淺色主題">
+          <svg id="sunIcon" class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="5"/><path stroke-linecap="round" d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72l1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+          </svg>
+          <svg id="moonIcon" class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/>
+          </svg>
+        </button>
+
+        <!-- 手機版題號導覽切換按鈕 (僅作答頁顯示) -->
+        <button id="mobileNavBtn" onclick="toggleMobileNav()" class="hidden lg:hidden px-3 py-2 rounded-xl bg-indigo-50 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300 text-sm font-medium border border-indigo-200 dark:border-indigo-800">
+          題號面板
+        </button>
+
+        <!-- 返回首頁按鈕 (非首頁顯示) -->
+        <button id="homeHeaderBtn" onclick="confirmReturnHome()" class="hidden px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-sm font-medium transition">
+          回首頁
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 輕量級通知訊息 (取代 alert) -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden px-5 py-2.5 rounded-full bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-sm font-medium shadow-lg transition-all"></div>
+
+  <!-- 自訂確認彈窗 (取代 confirm) -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 max-w-sm w-full p-6 shadow-xl fade-in">
+      <h3 id="modalTitle" class="text-lg font-bold text-slate-900 dark:text-white mb-2">確認操作</h3>
+      <p id="modalMessage" class="text-sm text-slate-600 dark:text-slate-300 mb-6"></p>
+      <div class="flex justify-end gap-3">
+        <button onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-sm font-medium text-slate-700 dark:text-slate-200">取消</button>
+        <button id="modalConfirmBtn" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-sm font-medium text-white shadow-sm">確定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 主內容區 -->
+  <main class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- ==================== 1. 首頁 / 模式選擇視圖 ==================== -->
+    <section id="homeView" class="fade-in space-y-6">
+      <!-- 歡迎橫幅 -->
+      <div class="rounded-2xl bg-gradient-to-r from-slate-900 via-indigo-950 to-blue-900 text-white p-6 sm:p-8 shadow-md relative overflow-hidden">
+        <div class="relative z-10 max-w-2xl">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-white/15 backdrop-blur border border-white/20 mb-3">
+            CH10 – CH16 完整題庫
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-bold tracking-tight mb-2">資訊安全期末 100 題模擬刷題</h2>
+          <p class="text-indigo-100 text-sm sm:text-base leading-relaxed">
+            涵蓋網路威脅、防火牆與 IDS、無線網路、行動通訊、P2P/雲端/物聯網、區塊鏈、資料庫與 AI 安全、工控系統安全。自動記錄錯題與收藏，支援鍵盤快捷鍵高速刷題。
+          </p>
+        </div>
+        <!-- 統計小卡 -->
+        <div class="relative z-10 mt-6 grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-3xl">
+          <div class="rounded-xl bg-white/10 backdrop-blur border border-white/15 p-3">
+            <div class="text-xs text-indigo-200">總題數</div>
+            <div class="text-xl font-bold">100 題</div>
+          </div>
+          <div class="rounded-xl bg-white/10 backdrop-blur border border-white/15 p-3">
+            <div class="text-xs text-indigo-200">單選 / 是非</div>
+            <div class="text-xl font-bold">60 / 40</div>
+          </div>
+          <div class="rounded-xl bg-white/10 backdrop-blur border border-white/15 p-3">
+            <div class="text-xs text-indigo-200">錯題本紀錄</div>
+            <div class="text-xl font-bold text-rose-300" id="homeWrongCount">0 題</div>
+          </div>
+          <div class="rounded-xl bg-white/10 backdrop-blur border border-white/15 p-3">
+            <div class="text-xs text-indigo-200">已收藏題目</div>
+            <div class="text-xl font-bold text-amber-300" id="homeBookmarkCount">0 題</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 刷題設定列 -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="flex flex-wrap items-center gap-3">
+          <span class="text-sm font-semibold text-slate-700 dark:text-slate-200">作答模式：</span>
+          <div class="inline-flex p-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+            <button id="modePracticeBtn" onclick="setQuizMode('practice')" class="px-4 py-1.5 rounded-lg text-sm font-medium transition bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm">
+              練習模式（立即看詳解）
+            </button>
+            <button id="modeExamBtn" onclick="setQuizMode('exam')" class="px-4 py-1.5 rounded-lg text-sm font-medium transition text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
+              模擬考模式（交卷後計分）
+            </button>
+          </div>
+        </div>
+
+        <label class="inline-flex items-center gap-2.5 cursor-pointer select-none">
+          <input type="checkbox" id="shuffleToggle" class="w-4 h-4 rounded accent-indigo-600 cursor-pointer">
+          <span class="text-sm font-medium text-slate-700 dark:text-slate-200">隨機打亂題目順序</span>
+        </label>
+      </div>
+
+      <!-- 題庫範圍卡片 -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <!-- 全部練習 -->
+        <button onclick="startQuiz('all')" class="text-left group bg-white dark:bg-slate-900 hover:border-indigo-500 dark:hover:border-indigo-500 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300 text-xs font-semibold">完整測驗</span>
+              <span class="text-xs font-medium text-slate-400">100 題</span>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition">全部練習</h3>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">包含第 1–60 題單選題與第 61–100 題是非題，滿分 100 分。</p>
+          </div>
+          <div class="mt-5 text-sm font-semibold text-indigo-600 dark:text-indigo-400 flex items-center gap-1">
+            開始刷題 <span class="group-hover:translate-x-1 transition">→</span>
+          </div>
+        </button>
+
+        <!-- 單選題專練 -->
+        <button onclick="startQuiz('mcq')" class="text-left group bg-white dark:bg-slate-900 hover:border-blue-500 dark:hover:border-blue-500 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="px-2.5 py-1 rounded-lg bg-blue-50 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 text-xs font-semibold">題型專練</span>
+              <span class="text-xs font-medium text-slate-400">60 題</span>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition">單選題專練</h3>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">專注練習第 1–60 題四選一單選題，強化觀念與流程圖判斷。</p>
+          </div>
+          <div class="mt-5 text-sm font-semibold text-blue-600 dark:text-blue-400 flex items-center gap-1">
+            開始專練 <span class="group-hover:translate-x-1 transition">→</span>
+          </div>
+        </button>
+
+        <!-- 是非題專練 -->
+        <button onclick="startQuiz('tf')" class="text-left group bg-white dark:bg-slate-900 hover:border-teal-500 dark:hover:border-teal-500 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="px-2.5 py-1 rounded-lg bg-teal-50 dark:bg-teal-900/40 text-teal-700 dark:text-teal-300 text-xs font-semibold">題型專練</span>
+              <span class="text-xs font-medium text-slate-400">40 題</span>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900 dark:text-white group-hover:text-teal-600 dark:group-hover:text-teal-400 transition">是非題專練</h3>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">專注練習第 61–100 題是非判斷題（T / F），快速掃描盲點。</p>
+          </div>
+          <div class="mt-5 text-sm font-semibold text-teal-600 dark:text-teal-400 flex items-center gap-1">
+            開始專練 <span class="group-hover:translate-x-1 transition">→</span>
+          </div>
+        </button>
+
+        <!-- 錯題本複習 -->
+        <button onclick="startQuiz('wrong')" class="text-left group bg-white dark:bg-slate-900 hover:border-rose-500 dark:hover:border-rose-500 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="px-2.5 py-1 rounded-lg bg-rose-50 dark:bg-rose-900/40 text-rose-700 dark:text-rose-300 text-xs font-semibold">自動記錄</span>
+              <span class="text-xs font-medium text-rose-500" id="cardWrongBadge">0 題</span>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900 dark:text-white group-hover:text-rose-600 dark:group-hover:text-rose-400 transition">錯題本複習</h3>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">自動收錄曾答錯的題目，使用本機儲存持久化，直到全部精熟。</p>
+          </div>
+          <div class="mt-5 flex items-center justify-between">
+            <span class="text-sm font-semibold text-rose-600 dark:text-rose-400 flex items-center gap-1">進入複習 <span class="group-hover:translate-x-1 transition">→</span></span>
+            <span onclick="event.stopPropagation(); confirmClearWrong();" class="text-xs text-slate-400 hover:text-rose-600 underline">清空</span>
+          </div>
+        </button>
+
+        <!-- 收藏題複習 -->
+        <button onclick="startQuiz('bookmark')" class="text-left group bg-white dark:bg-slate-900 hover:border-amber-500 dark:hover:border-amber-500 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="px-2.5 py-1 rounded-lg bg-amber-50 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 text-xs font-semibold">重點標記</span>
+              <span class="text-xs font-medium text-amber-500" id="cardBookmarkBadge">0 題</span>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900 dark:text-white group-hover:text-amber-600 dark:group-hover:text-amber-400 transition">收藏題複習</h3>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">集中複習您標記書籤的重點題目與易混淆考題。</p>
+          </div>
+          <div class="mt-5 flex items-center justify-between">
+            <span class="text-sm font-semibold text-amber-600 dark:text-amber-400 flex items-center gap-1">進入複習 <span class="group-hover:translate-x-1 transition">→</span></span>
+            <span onclick="event.stopPropagation(); confirmClearBookmarks();" class="text-xs text-slate-400 hover:text-amber-600 underline">清空</span>
+          </div>
+        </button>
+
+        <!-- 快捷鍵說明 -->
+        <div class="bg-slate-100/80 dark:bg-slate-900/60 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 p-6 flex flex-col justify-center">
+          <h3 class="text-sm font-bold text-slate-700 dark:text-slate-200 mb-3 flex items-center gap-2">
+            <span>⌨️</span> 鍵盤快捷鍵提示
+          </h3>
+          <ul class="space-y-2 text-xs text-slate-600 dark:text-slate-400">
+            <li class="flex justify-between"><span>選擇選項（單選 / 是非）</span><kbd class="px-2 py-0.5 rounded bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 font-mono">1-4 / A-D / T / F</kbd></li>
+            <li class="flex justify-between"><span>下一題 / 繼續</span><kbd class="px-2 py-0.5 rounded bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 font-mono">Enter / →</kbd></li>
+            <li class="flex justify-between"><span>上一題</span><kbd class="px-2 py-0.5 rounded bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 font-mono">←</kbd></li>
+            <li class="flex justify-between"><span>收藏 / 取消收藏</span><kbd class="px-2 py-0.5 rounded bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 font-mono">B</kbd></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. 作答介面視圖 ==================== -->
+    <section id="quizView" class="hidden fade-in">
+      <!-- 頂部進度與即時統計條 -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 mb-5 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-sm mb-2.5">
+          <div class="flex items-center gap-2">
+            <span id="quizModeBadge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-100 text-indigo-700 dark:bg-indigo-900/50 dark:text-indigo-300">練習模式</span>
+            <span class="font-bold text-slate-900 dark:text-white">第 <span id="currentQIndexText">1</span> / <span id="totalQCountText">100</span> 題</span>
+          </div>
+          <div class="flex items-center gap-4 text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300">
+            <span>已答：<strong id="answeredCountText" class="text-slate-900 dark:text-white">0</strong></span>
+            <span id="liveAccuracyWrapper">正確率：<strong id="liveAccuracyText" class="text-emerald-600 dark:text-emerald-400">0%</strong></span>
+            <span>計時：<strong id="timerText" class="font-mono text-indigo-600 dark:text-indigo-400">00:00</strong></span>
+          </div>
+        </div>
+        <div class="w-full h-2.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+          <div id="progressBar" class="h-full bg-gradient-to-r from-indigo-500 to-blue-600 transition-all duration-300 rounded-full" style="width: 1%;"></div>
+        </div>
+      </div>
+
+      <!-- 主體網格：左側題目卡片、右側導覽面板 -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <!-- 左側題目與選項區 -->
+        <div class="lg:col-span-8 space-y-4">
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-8 shadow-sm">
+            <!-- 題號標籤與收藏按鈕 -->
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <div class="flex items-center gap-2">
+                <span id="qTypeBadge" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-blue-50 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300">單選題</span>
+                <span id="qOrigIdBadge" class="text-xs font-medium text-slate-400">題庫 #1</span>
+              </div>
+              <button id="bookmarkBtn" onclick="toggleBookmarkCurrent()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-amber-50 dark:hover:bg-amber-900/20">
+                <svg id="bookmarkIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/>
+                </svg>
+                <span id="bookmarkText">收藏</span>
+              </button>
+            </div>
+
+            <!-- 題目文字 -->
+            <h2 id="questionText" class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white leading-relaxed mb-6">
+              題目載入中...
+            </h2>
+
+            <!-- 選項列表 -->
+            <div id="optionsContainer" class="space-y-3"></div>
+
+            <!-- 詳解區塊 (練習模式答題後 / 檢討模式顯示) -->
+            <div id="explanationBox" class="hidden mt-6 p-4 sm:p-5 rounded-xl border transition-all fade-in">
+              <div class="flex items-center gap-2 font-bold text-sm mb-2">
+                <span id="expStatusIcon">✅</span>
+                <span id="expStatusText">回答正確！</span>
+              </div>
+              <div class="text-sm text-slate-700 dark:text-slate-200 leading-relaxed">
+                <span class="font-semibold text-slate-900 dark:text-white">詳解：</span>
+                <span id="explanationText"></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 上下題與交卷控制列 -->
+          <div class="flex items-center justify-between gap-3">
+            <button id="prevBtn" onclick="prevQuestion()" class="px-5 py-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-sm font-semibold text-slate-700 dark:text-slate-200 transition disabled:opacity-40 disabled:cursor-not-allowed">
+              ← 上一題
+            </button>
+
+            <div class="flex items-center gap-2">
+              <button id="submitQuizBtn" onclick="confirmSubmitQuiz()" class="px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm transition">
+                交卷結算
+              </button>
+              <button id="nextBtn" onclick="nextQuestion()" class="px-5 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition">
+                下一題 →
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右側題號導覽面板 (桌面固定，手機可抽屜展開) -->
+        <aside id="navPanel" class="hidden lg:block lg:col-span-4 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm lg:sticky lg:top-20">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="font-bold text-sm text-slate-900 dark:text-white">題號導覽面板</h3>
+            <button onclick="toggleMobileNav()" class="lg:hidden text-xs text-slate-500 hover:text-slate-800 dark:hover:text-white">關閉 ✕</button>
+          </div>
+          <!-- 圖例 -->
+          <div class="flex flex-wrap gap-x-3 gap-y-1.5 text-[11px] text-slate-500 dark:text-slate-400 mb-3 pb-3 border-b border-slate-100 dark:border-slate-800">
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-500"></span>答對</span>
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-rose-500"></span>答錯</span>
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-indigo-500"></span>已答</span>
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-slate-200 dark:bg-slate-700"></span>未答</span>
+            <span class="flex items-center gap-1"><span class="text-amber-500">★</span>收藏</span>
+          </div>
+          <!-- 題號按鈕網格 -->
+          <div id="questionNavGrid" class="grid grid-cols-5 sm:grid-cols-10 lg:grid-cols-5 xl:grid-cols-6 gap-2 max-h-[60vh] overflow-y-auto pr-1"></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== 3. 結算頁面視圖 ==================== -->
+    <section id="resultView" class="hidden fade-in max-w-4xl mx-auto space-y-6">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 sm:p-10 shadow-sm text-center">
+        <div id="resultIcon" class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-indigo-100 dark:bg-indigo-900/40 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-3xl">
+          🏆
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white mb-1">測驗結算報告</h2>
+        <p id="resultSubtitle" class="text-sm text-slate-500 dark:text-slate-400 mb-6">辛苦了！以下為本次作答統計</p>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mb-8">
+          <div class="rounded-xl bg-slate-50 dark:bg-slate-800/60 p-4 border border-slate-100 dark:border-slate-800">
+            <div class="text-xs text-slate-500 dark:text-slate-400 mb-1">總分</div>
+            <div id="resScore" class="text-2xl sm:text-3xl font-bold text-indigo-600 dark:text-indigo-400">0</div>
+          </div>
+          <div class="rounded-xl bg-emerald-50/70 dark:bg-emerald-900/20 p-4 border border-emerald-100 dark:border-emerald-900/40">
+            <div class="text-xs text-emerald-700 dark:text-emerald-300 mb-1">答對題數</div>
+            <div id="resCorrect" class="text-2xl sm:text-3xl font-bold text-emerald-600 dark:text-emerald-400">0</div>
+          </div>
+          <div class="rounded-xl bg-rose-50/70 dark:bg-rose-900/20 p-4 border border-rose-100 dark:border-rose-900/40">
+            <div class="text-xs text-rose-700 dark:text-rose-300 mb-1">答錯 / 未答</div>
+            <div id="resWrong" class="text-2xl sm:text-3xl font-bold text-rose-600 dark:text-rose-400">0</div>
+          </div>
+          <div class="rounded-xl bg-slate-50 dark:bg-slate-800/60 p-4 border border-slate-100 dark:border-slate-800">
+            <div class="text-xs text-slate-500 dark:text-slate-400 mb-1">正確率 / 時間</div>
+            <div id="resAccuracy" class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">0%</div>
+            <div id="resTime" class="text-xs font-mono text-slate-500 mt-0.5">00:00</div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap justify-center gap-3">
+          <button id="retryWrongBtn" onclick="retrySessionWrong()" class="px-5 py-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold shadow-sm transition">
+            一鍵重練本次錯題
+          </button>
+          <button onclick="toggleReviewList()" class="px-5 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition">
+            檢視所有詳解
+          </button>
+          <button onclick="goHome()" class="px-5 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-sm font-semibold transition">
+            返回首頁
+          </button>
+        </div>
+      </div>
+
+      <!-- 所有詳解檢討列表 -->
+      <div id="reviewListContainer" class="hidden space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="font-bold text-lg text-slate-900 dark:text-white">題目詳解檢討</h3>
+          <div class="flex gap-2 text-xs">
+            <button onclick="renderReviewList('all')" class="px-3 py-1.5 rounded-lg bg-slate-200 dark:bg-slate-800 font-medium">全部</button>
+            <button onclick="renderReviewList('wrong')" class="px-3 py-1.5 rounded-lg bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300 font-medium">只看錯題/未答</button>
+          </div>
+        </div>
+        <div id="reviewItems" class="space-y-3"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="py-6 text-center text-xs text-slate-400 dark:text-slate-500 border-t border-slate-200/70 dark:border-slate-800/70">
+    資訊安全 CH10–16 題庫刷題網頁 ｜ 資料與錯題進度皆儲存於您的瀏覽器本機
+  </footer>
+
+  <!-- ==================== 完整 100 題題庫與應用邏輯 ==================== -->
+  <script>
+    // 1. 完整 100 題題庫（單選 1–60、是非 61–100）
+    const QUESTIONS = [
+      // ---- 單選題 (1–60) ----
+      { id: 1, type: 'mcq', q: '下列何者屬於網路安全威脅的來源？', options: ['內部惡意使用者', '合法軟體更新', '正常資料備份', '例行設備維護'], ans: 'A', exp: '內部惡意使用者可能濫用既有權限竊取或破壞系統資源，屬於人為安全威脅來源；其餘選項皆為正常維運作業。' },
+      { id: 2, type: 'mcq', q: 'DDoS 的主要目標為何？', options: ['使合法使用者無法取得服務', '增加網路頻寬', '改善身分鑑別', '提升資料完整性'], ans: 'A', exp: '分散式阻斷服務攻擊（DDoS）透過大量異常流量或請求耗盡目標資源，旨在破壞服務的可用性（Availability）。' },
+      { id: 3, type: 'mcq', q: '傳輸中的訂單金額遭未授權者改寫，屬於哪一類威脅？', options: ['竊取', '截斷', '偽造', '篡改（Modification）'], ans: 'D', exp: '未授權者修改傳輸中資料的內容，破壞資料完整性，屬於篡改（Modification）威脅。' },
+      { id: 4, type: 'mcq', q: '某網站外觀與銀行網站相似，卻誘導使用者提交帳密，最符合何種攻擊？', options: ['路由迴圈攻擊', '釣魚網站', '資料庫聚合', '封包分割重組攻擊'], ans: 'B', exp: '釣魚網站透過模仿合法機構介面與網域，誘騙使用者輸入帳號密碼或敏感資訊。' },
+      { id: 5, type: 'mcq', q: '殭屍網路中的 C&C 伺服器主要扮演何種角色？', options: ['向受感染主機下達控制指令', '為所有主機配置防火牆', '替合法使用者進行資料備份', '管理網域名稱的註冊'], ans: 'A', exp: '命令與控制（Command and Control, C&C）伺服器是攻擊者用來遠端管理與指揮受感染殭屍主機的中樞。' },
+      { id: 6, type: 'mcq', q: 'Heartbleed 漏洞的核心程式缺陷為何？', options: ['未適當檢查心跳訊息宣告長度與實際資料長度', '使用者密碼未定期更換', '雜湊函數輸出過短', 'DNS 查詢未經快取'], ans: 'A', exp: 'OpenSSL 的 Heartbleed 漏洞因未驗證 TLS Heartbeat 請求中宣告的資料長度與實際酬載是否相符，導致記憶體緩衝區越界讀取。' },
+      { id: 7, type: 'mcq', q: '防火牆依據使用者身分及其授權決定可存取服務，屬於何種控制？', options: ['流向控制', '使用者控制', '服務控制', '行為控制'], ans: 'B', exp: '防火牆的四種控制類型中，依據使用者身分與權限決定是否允許存取服務者，稱為使用者控制（User Control）。' },
+      { id: 8, type: 'mcq', q: '依下列防火牆封包處理流程，哪一類防火牆需要查詢 [ X ]（連線狀態資訊）？', options: ['應用階層閘道', '網路位址轉譯', '狀態檢視防火牆', '單純封包過濾防火牆'], ans: 'C', exp: '狀態檢視防火牆（Stateful Inspection Firewall）會維護連線狀態表，並依據連線上下文與規則決定是否放行封包。' },
+      { id: 9, type: 'mcq', q: '若需持續分析單一主機上的操作行為與紀錄，最適合部署何者？', options: ['NIDS', 'NAT', 'HIDS', 'DNS'], ans: 'C', exp: '主機型入侵偵測系統（HIDS）安裝於單一主機上，專門監控與分析該主機的系統日誌、檔案異動與操作行為。' },
+      { id: 10, type: 'mcq', q: '觀察下列 TCP 通訊流程。若大量連線持續停留在圖示狀態，且合法使用者無法建立連線，哪一項最符合原因與影響？', options: ['已建立的 TCP 連線過多，所有連線均完成交握', '伺服器因資料加密而無法辨識所有 ACK', 'ICMP 回覆大量抵達，造成網路廣播壅塞', 'SYN Flooding 造成大量半開連線，占用伺服器連線資源'], ans: 'D', exp: 'SYN Flooding 攻擊發送大量 SYN 封包卻不完成第三次交握（ACK），使伺服器累積大量半開連線（SYN_RECV）並耗盡連線佇列資源。' },
+      { id: 11, type: 'mcq', q: '某攻擊未收錄於既有特徵庫，但造成使用者行為明顯偏離歷史模式。哪一組判斷較合理？', options: ['異常偵測可能告警，特徵偵測可能漏判', '特徵偵測必能辨識，異常偵測必然失敗', '兩者皆必然成功', '兩者皆不需任何參考資料'], ans: 'A', exp: '特徵偵測（Signature-based）仰賴已知攻擊特徵庫，對未知攻擊容易漏判；異常偵測（Anomaly-based）比對正常行為基線，較有機會偵測未知異常。' },
+      { id: 12, type: 'mcq', q: '下圖為 IEEE 802.11 固定型（Infrastructure）模式，[ X ] 代表何種設備？', options: ['AP', 'HLR', 'AuC', 'PLC'], ans: 'A', exp: '在 IEEE 802.11 Infrastructure 模式中，所有無線工作站均透過無線接取點（Access Point, AP）進行通訊與連網。' },
+      { id: 13, type: 'mcq', q: 'RFID 被動式電子標籤主要依靠何者取得運作能量？', options: ['標籤內的獨立電池', 'GPS 衛星', '讀取器傳送的能量', '有線電源'], ans: 'C', exp: '被動式 RFID 標籤沒有內建電池，須接收讀取器（Reader）發射的無線電波電磁場能量來驅動晶片並回傳資料。' },
+      { id: 14, type: 'mcq', q: '依下列分享金鑰式身分鑑別流程圖，使用者應在 [ X ] 回傳何者？', options: ['未加密的 Challenge Text', '以共同金鑰加密的 Challenge Text', 'AP 的私鑰', '使用者自行選擇的 IP 位址'], ans: 'B', exp: '分享金鑰鑑別（Shared Key Authentication）中，無線終端須使用與 AP 預先共享的金鑰加密 Challenge Text 後回傳，以證明身分。' },
+      { id: 15, type: 'mcq', q: '依下列 WEP 加密流程圖，[ X ] 代表何者？', options: ['CRC-32 產生的 ICV', 'RC4 產生的金鑰流', '明文 SSID', '接取點的 MAC 位址'], ans: 'B', exp: 'WEP 將 IV 與共享金鑰串接後輸入 RC4 演算法產生金鑰流（Keystream），再將該金鑰流與「明文資料及 ICV」進行 XOR 運算完成加密。' },
+      { id: 16, type: 'mcq', q: '依講義所述的傳統藍牙封包，SCO 主要適用於何種資料？', options: ['路由表更新', '大型檔案批次傳輸', '區塊鏈交易同步', '語音訊號'], ans: 'D', exp: '傳統藍牙的 SCO（Synchronous Connection-Oriented）連結提供對稱且固定時槽的同步傳輸，主要用於即時語音訊號。' },
+      { id: 17, type: 'mcq', q: '若 RFID 系統希望避免外部人士藉由重複辨識同一標籤而追蹤人員，主要涉及何者？', options: ['資料備份', '頻寬管理', '位置隱私', '服務可用性'], ans: 'C', exp: '若標籤回應固定識別碼，攻擊者可追蹤持有者的移動軌跡，此風險屬於位置隱私（Location Privacy）問題。' },
+      { id: 18, type: 'mcq', q: '手機模擬一張非接觸式智慧卡進行付款，屬於哪種 NFC 模式？', options: ['點對點模式', '叢集傳輸模式', '卡片模擬模式', '讀取與寫入模式'], ans: 'C', exp: '手機模擬智慧卡供 POS 機或刷卡機讀取以完成交易，屬於 NFC 的卡片模擬模式（Card Emulation Mode）。' },
+      { id: 19, type: 'mcq', q: '在下列無線感測網路叢集式傳輸架構中，[ X ] 負責彙集子叢集的感測資料，再傳給 Sink Node。何者最適合填入？', options: ['RFID Reader', 'C&C Server', 'Cluster Head', 'NFC Target'], ans: 'C', exp: '叢集式（Cluster-based）架構由叢集頭（Cluster Head）負責收集所屬叢集節點的感測資料，進行彙整後再轉傳至匯集節點（Sink Node）。' },
+      { id: 20, type: 'mcq', q: '某感測節點以多個不同的虛假身分參與通訊，最符合何種攻擊？', options: ['Sybil Attack', 'Routing Cycle Attack', 'Blackhole Attack', 'Replay Attack'], ans: 'A', exp: '女巫攻擊（Sybil Attack）是指單一惡意節點偽造並同時使用多個虛假身分參與網路運作，以干擾路由或共識。' },
+      { id: 21, type: 'mcq', q: '感測網路中某中繼節點有時正常轉送、有時選擇性丟棄封包；管理者希望透過相鄰節點觀察轉送情形。此防護主要針對何者？', options: ['位置追蹤', '冒充攻擊', '灰洞攻擊', '路由迴圈攻擊'], ans: 'C', exp: '灰洞攻擊（Grayhole Attack / 選擇性轉送攻擊）會在正常轉送與惡意丟棄部分封包之間切換，常透過鄰近節點監聽轉送行為來偵測。' },
+      { id: 22, type: 'mcq', q: 'GSM 屬於第幾代行動通信系統？', options: ['第一代', '第五代', '第四代', '第二代'], ans: 'D', exp: 'GSM（Global System for Mobile Communications）為第二代（2G）數位行動通信標準。' },
+      { id: 23, type: 'mcq', q: 'GSM 行動台（MS）由何者組成？', options: ['HLR 與 VLR', 'MSC 與 AuC', 'ME 與 SIM', 'BTS 與 BSC'], ans: 'C', exp: 'GSM 行動台（Mobile Station, MS）由行動設備（ME，即手機硬體）與用戶識別模組（SIM 卡）兩部分組成。' },
+      { id: 24, type: 'mcq', q: '依 GSM 系統架構圖，[ X ] 負責管理多個 BTS 的無線資源與頻道配置，應為何者？', options: ['SIM', 'VLR', 'BSC', 'HLR'], ans: 'C', exp: '基地台控制器（BSC）負責控制一個或多個基地台收發機（BTS），管理無線電資源分配與換手（Handover）。' },
+      { id: 25, type: 'mcq', q: '依下列簡化的 GSM 位置更新循序圖，新 VLR 依 TMSI 與 VLRI 向 [ X ] 查詢 IMSI，再通知 HLR 更新位置。[ X ] 為何者？', options: ['新基地傳輸站（New BTS）', '行動設備（ME）', '基地台控制器（BSC）', '舊訪客位置記錄器（Old VLR）'], ans: 'D', exp: '跨區位置更新時，新 VLR 需依據用戶提供的舊 TMSI 與舊 VLR 識別碼（VLRI），向舊訪客位置記錄器（Old VLR）查詢該用戶的永久識別碼 IMSI。' },
+      { id: 26, type: 'mcq', q: '依下列 GSM 身分識別流程，[ X ] 最適合填入何者？', options: ['TMSI，用以減少永久識別碼暴露', 'IMSI，用以公開永久識別碼', 'Kc，用以取代所有身分識別', 'RAND，用以永久識別用戶'], ans: 'A', exp: 'GSM 網路以暫時性行動用戶識別碼（TMSI）取代永久識別碼（IMSI）在無線介面傳送，以降低身分追蹤與暴露風險。' },
+      { id: 27, type: 'mcq', q: '下列為簡化的 3G 認證流程。相較於傳統 GSM，圖中新增的鑑別能力為何？', options: ['網路可省略用戶認證', '行動台可以驗證網路身分', '網路只需檢查 IP 位址', '不必使用共同秘密金鑰'], ans: 'B', exp: '3G 採用雙向鑑別（AKA），除網路驗證用戶外，行動台亦可透過 AUTN 參數驗證核心網路的合法性，防範偽基地台攻擊。' },
+      { id: 28, type: 'mcq', q: '依下列 3G 金鑰用途流程，[ X ] 與 [ Y ] 分別為何？（依 CK、IK 順序）', options: ['資料加解密、完整性保護', '用戶匿名、漫遊計費', '基地台識別、路由選擇', '完整性保護、資料加解密'], ans: 'A', exp: '3G 安全機制中，CK（Cipher Key）用於用戶資料與信令的加解密，IK（Integrity Key）用於信令訊息的完整性保護。' },
+      { id: 29, type: 'mcq', q: '下列為簡化的 LTE 網路架構。NAS 安全保護的端點為 UE 與 [ X ]，[ X ] 為何？', options: ['MME', 'BSC', 'VLR', 'BTS'], ans: 'A', exp: '在 LTE 架構中，非存取層（NAS）信令的安全保護（加密與完整性保護）建立於使用者設備（UE）與行動管理實體（MME）之間。' },
+      { id: 30, type: 'mcq', q: '5G 認證架構中，AUSF 的主要角色為何？', options: ['負責無線訊號收發', '處理存取認證請求', '分配車載通訊頻道', '儲存網頁快取'], ans: 'B', exp: '5G 核心網中的認證伺服器功能（AUSF）負責接收來自 SEAF/AMF 的認證請求，並與 UDM 協作完成用戶接入認證。' },
+      { id: 31, type: 'mcq', q: '依下列 3G 雙向鑑別流程圖，目前處於 RES 尚未送達的狀態。下列何者正確？', options: ['雙向鑑別已全部完成', '手機已完成網路鑑別，但網路尚未完成用戶鑑別', '網路已確認 RES 等於 XRES', '完整性金鑰已被公開'], ans: 'B', exp: '當手機驗證 AUTN 並算出 RES 準備回傳但尚未送達網路端時，代表手機已確認網路合法，但網路端尚未收到 RES 進行比對，故尚未完成用戶鑑別。' },
+      { id: 32, type: 'mcq', q: 'P2P 網路中的節點可以扮演何種角色？', options: ['只能是提供者', '提供者、需求者或兼具兩者', '只能是需求者', '只能是中央伺服器'], ans: 'B', exp: '對等式網路（P2P）中的節點地位平等，可依需求擔任資源提供者、需求者或同時兼具兩種角色。' },
+      { id: 33, type: 'mcq', q: '在集中式 P2P 網路中，Peer A 已取得 Peer B 的位置。圖中 [ X ] 最合理的操作為何？', options: ['向 Peer B 直接請求檔案', '向中央伺服器下載所有檔案', '要求 Peer B 停止提供資源', '由中央伺服器代替 Peer B 的網路介面'], ans: 'A', exp: '集中式 P2P 由中央索引伺服器協助查詢資源所在節點位址，取得位置後即由節點之間（Peer A 與 Peer B）直接傳輸檔案。' },
+      { id: 34, type: 'mcq', q: 'Chord 查詢協定使用何種資料結構分散資源索引？', options: ['集中式 SQL 資料表', 'Merkle Root', 'DHT', '連線狀態表'], ans: 'C', exp: 'Chord 是結構化 P2P 協定，採用分散式雜湊表（Distributed Hash Table, DHT）將資源索引分散儲存於各節點。' },
+      { id: 35, type: 'mcq', q: 'P2P 網路中的 Free Riders 問題最符合何種情境？', options: ['節點同時提供與使用資源', '節點取得他人資源卻不提供相應貢獻', '節點使用加密通訊', '節點因授權而退出網路'], ans: 'B', exp: 'Free Riders（搭便車問題）指節點只下載或消耗其他節點的資源，卻拒絕分享自身資源或頻寬。' },
+      { id: 36, type: 'mcq', q: '雲端服務可隨需求迅速增加或減少資源，屬於何種特徵？', options: ['Rapid Elasticity', 'Broad Network Access', 'Resource Pooling', 'Measured Service'], ans: 'A', exp: 'NIST 定義的雲端五大特徵中，隨業務需求快速擴展或釋放資源的能力稱為快速彈性（Rapid Elasticity）。' },
+      { id: 37, type: 'mcq', q: '開發團隊希望使用供應商提供的開發與測試環境，自行建立應用程式，最適合哪種服務？', options: ['IaaS 的實體設備採購', 'P2P 檔案分享', 'SaaS', 'PaaS'], ans: 'D', exp: '平台即服務（PaaS）提供作業系統、執行環境、資料庫與開發工具，讓開發團隊專注於建置與部署應用程式。' },
+      { id: 38, type: 'mcq', q: '下圖為智慧物聯網的簡化資料傳輸流程，負責將感測資料傳送至應用系統的 [ X ] 為何？', options: ['應用層', '感知層', '網路層', '製造營運層'], ans: 'C', exp: '物聯網三層架構中，感知層負責感測與採集資料，網路層負責將資料傳輸至後端，應用層則負責處理與呈現應用服務。' },
+      { id: 39, type: 'mcq', q: '企業使用 SaaS 儲存不同客戶資料，已啟用加密，但登入甲客戶帳號仍能讀取乙客戶資料。應優先檢查何者？', options: ['實體機房供電', '資料隔離與存取授權', '快速彈性與資源量測', '資料傳輸速率'], ans: 'B', exp: '多租戶雲端環境中即使資料已加密，若存取控制與租戶資料隔離機制失效，仍會造成跨租戶資料外洩。' },
+      { id: 40, type: 'mcq', q: '區塊鏈主要透過何種資訊建立相鄰區塊的鏈結？', options: ['網路埠號', '使用者密碼', '檔案名稱', '前一區塊的雜湊值'], ans: 'D', exp: '每個區塊的標頭（Block Header）皆包含前一區塊的雜湊值（Previous Block Hash），藉此將區塊依序串接成不可輕易竄改的鏈狀結構。' },
+      { id: 41, type: 'mcq', q: '下列為四筆交易的 Merkle Tree 示意圖（H 為雜湊函數，|| 為串接）。[ X ] 代表何者？', options: ['Merkle Root，代表這些交易的最終雜湊值', '所有交易的私鑰', '前一區塊的完整內容', '交易節點的 IP 位址'], ans: 'A', exp: 'Merkle Tree 將區塊內所有交易兩兩串接並進行雜湊運算，最終於樹頂彙整出的單一雜湊值即為 Merkle Root。' },
+      { id: 42, type: 'mcq', q: '工作量證明（PoW）與權益證明（PoS）的主要差異為何？', options: ['兩者皆不涉及共識', '兩者都只由中央銀行指定驗證者', '前者依賴運算工作，後者著重持有或投入的權益', '前者不需要任何運算，後者才需要大量雜湊搜尋'], ans: 'C', exp: 'PoW 透過大量雜湊算力競爭記帳權，PoS 則依據節點持有或質押的代幣權益比例來選出驗證者。' },
+      { id: 43, type: 'mcq', q: '多家企業希望只有事先授權的合作夥伴參與共識，最符合何種區塊鏈？', options: ['無權限控管的公有鏈', '單一未連網資料表', '公有鏈', '聯盟鏈'], ans: 'D', exp: '聯盟鏈（Consortium Blockchain）由多個預先授權的機構共同維護，僅允許獲准的成員參與共識與驗證。' },
+      { id: 44, type: 'mcq', q: '依下列比特幣交易簽章流程圖，[ X ] 應填入何者？', options: ['付款者的私鑰', '收款者的公開地址', '礦工的 IP 位址', '區塊的時間戳記'], ans: 'A', exp: '發起比特幣交易時，付款者須使用自己的私鑰對交易資料進行數位簽章，其他節點再以對應的公鑰驗證簽章合法性。' },
+      { id: 45, type: 'mcq', q: '依下列智慧合約簡化執行流程，[ X ] 應填入何者？', options: ['刪除歷史區塊', '公開參與者私鑰', '重新設定共識演算法', '觸發合約並依條款執行價值轉移'], ans: 'D', exp: '智慧合約為部署於區塊鏈上的自動化程式，當預先設定的條件達成時，即自動觸發並依條款執行狀態更新或資產轉移。' },
+      { id: 46, type: 'mcq', q: 'SPV 技術用於減少完整區塊鏈資料儲存負擔，其驗證主要利用何者？', options: ['所有節點的私鑰', '區塊標頭資訊', '每個節點的作業系統', '所有交易所的登入密碼'], ans: 'B', exp: '簡化支付驗證（SPV）輕節點僅需下載各區塊的標頭（Block Header），即可搭配 Merkle Proof 驗證特定交易是否已納入區塊鏈。' },
+      { id: 47, type: 'mcq', q: '在採用 PoW 的區塊鏈中，某礦池控制過半算力。下列何者是最合理的安全風險判斷？', options: ['區塊鏈雜湊機制會自動消除所有風險', '可能透過重組交易紀錄造成雙重花費，但不代表能取得任意用戶的私鑰', '可保證所有交易立即完成', '可直接解密所有用戶私鑰'], ans: 'B', exp: '掌握超過 50% 算力可發動 51% 攻擊，透過產生更長替代鏈重組近期區塊以實現雙重花費（Double Spending），但仍無法反推他人私鑰。' },
+      { id: 48, type: 'mcq', q: 'SQL 查詢中的 WHERE 子句主要用於何者？', options: ['建立網路連線', '指定查詢條件', '指定輸出欄位', '設定加密金鑰'], ans: 'B', exp: 'SQL 語法中，WHERE 子句用於設定資料篩選的條件，決定哪些資料錄會被查詢或異動。' },
+      { id: 49, type: 'mcq', q: '個別資料不具機密性，但合併多筆資料後可取得機密資訊，稱為何者？', options: ['資料備份', '網路位址轉譯', '模型竊取', '資料庫聚合'], ans: 'D', exp: '資料庫聚合（Database Aggregation）指單獨看每筆資料並無敏感性，但將多筆資料彙整關聯後卻能推導出機密資訊。' },
+      { id: 50, type: 'mcq', q: '統計資料庫在回傳統計結果時加入適當誤差，屬於何種方法？', options: ['追蹤法', '限制查詢法', '資料完整性驗證', '近似查詢法'], ans: 'D', exp: '近似查詢法（或資料擾動法）透過在統計結果中加入適量雜訊或誤差，降低攻擊者推算個別資料的風險。' },
+      { id: 51, type: 'mcq', q: '大數據的 6V 中，Veracity 主要關注何者？', options: ['資料類型數量', '資料容量', '資料的真實性與可信程度', '資料取得速度'], ans: 'C', exp: '大數據特性中的 Veracity（真實性）強調資料的品質、準確度與可信程度。' },
+      { id: 52, type: 'mcq', q: '差分隱私主要希望保護何者？', options: ['伺服器的實體位置', '所有資料皆永遠不可查詢', '模型執行速度', '個別資料對統計輸出造成的隱私暴露'], ans: 'D', exp: '差分隱私（Differential Privacy）透過數學保證單一筆紀錄存在與否對查詢結果的影響極小，進而防止從統計結果反推個人隱私。' },
+      { id: 53, type: 'mcq', q: 'AI 模型尚未訓練時，攻擊者已污染訓練資料集，最符合何種威脅？', options: ['資料庫備份', '驗證環境攻擊', '模型竊取', '訓練數據中毒'], ans: 'D', exp: '在模型訓練前竄改或注入惡意訓練樣本，以影響模型最終判斷行為或植入後門，稱為訓練數據中毒（Data Poisoning）。' },
+      { id: 54, type: 'mcq', q: '在不將各機構原始訓練資料集中至同一伺服器的情況下，共同建立模型，最符合何者？', options: ['資料庫聚合', '集中式學習', '聯邦式學習', '網路快取'], ans: 'C', exp: '聯邦式學習（Federated Learning）讓各參與方在本地保留原始資料，僅交換加密或聚合後的模型參數／梯度以協同訓練模型。' },
+      { id: 55, type: 'mcq', q: '兩家醫院擁有不同病患，但使用相同的檢驗特徵欄位，希望共同訓練模型且不集中原始資料。最適合採用何者？', options: ['集中式訓練', '聯邦遷移學習', '縱向聯邦學習', '橫向聯邦學習'], ans: 'D', exp: '當各參與方的「特徵欄位相同、樣本（病患）不同」時，適用橫向聯邦學習（Horizontal Federated Learning）。' },
+      { id: 56, type: 'mcq', q: '下列工業控制流程中，[ X ] 為 PLC，接收感測資料並發出控制命令。依 Purdue 模型，PLC 主要位於哪一層？', options: ['Level 5 企業網路層', 'Level 4 企業營運層', 'Level 1 感知控制層', 'Level 0 實體設備層'], ans: 'C', exp: 'Purdue 模型中，Level 0 為實體製程與感測器／致動器，Level 1（感知控制層／基本控制層）包含 PLC 與 RTU 等控制器。' },
+      { id: 57, type: 'mcq', q: '工廠遭勒索軟體感染後，隔離受感染設備以避免擴散，屬於哪個處理階段？', options: ['遏止', '準備', '恢復', '根除'], ans: 'A', exp: '事件應變流程中，斷開或隔離受感染設備以防止災情橫向擴散，屬於遏止（Containment）階段。' },
+      { id: 58, type: 'mcq', q: '依下列工業網路分層示意圖，企業營運網路與製造營運網路之間設置 [ X ]（IDMZ），主要目的為何？', options: ['取代所有感測器', '建立企業網路與工控網路間的安全緩衝與檢查區', '讓外部使用者直接控制所有 PLC', '將所有工控設備移至公有雲'], ans: 'B', exp: '工業非軍事區（IDMZ）設置於 IT（企業網路）與 OT（製造營運網路）之間，作為安全隔離、流量檢查與資料交換的緩衝區。' },
+      { id: 59, type: 'mcq', q: '為保護 MQTT 的傳輸機密性與通訊端點身分，講義提出何種改善方向？', options: ['僅增加傳輸速率', '取消 Broker', '改用明文傳輸', '使用 TLS 及適當的憑證鑑別'], ans: 'D', exp: 'MQTT 預設為明文傳輸，可透過搭配 TLS 加密通道及雙向憑證鑑別來確保傳輸機密性與端點身分真實性。' },
+      { id: 60, type: 'mcq', q: '工廠必須遠端更新控制器韌體，且更新失敗可能中斷產線。哪一組措施最符合講義的安全更新要求？', options: ['只檢查檔案名稱，失敗時再處理', '驗證更新來源及完整性，並規劃失敗復原措施', '只備份企業郵件，不備份設備設定', '僅增加下載速度，不檢查內容'], ans: 'B', exp: '工控設備韌體更新前須驗證數位簽章／來源與檔案完整性，並事先規劃備份與失敗復原機制以降低產線中斷風險。' },
+
+      // ---- 是非題 (61–100) ----
+      { id: 61, type: 'tf', q: '網路系統的安全威脅也可能來自已獲授權的內部使用者。', ans: 'T', exp: '內部授權人員若濫用權限或誤操作，同樣可能對系統造成嚴重安全威脅。' },
+      { id: 62, type: 'tf', q: '截斷（Interruption）的主要意義是未授權者取得機密資料。', ans: 'F', exp: '截斷（Interruption）破壞的是系統或資源的可用性；未授權取得機密資料則屬於竊取（Interception）。' },
+      { id: 63, type: 'tf', q: '防火牆只能管理外部進入的封包，不能管理內部對外的流量。', ans: 'F', exp: '防火牆可同時針對外部連入（Ingress）與內部連出（Egress）的網路流量進行過濾與控管。' },
+      { id: 64, type: 'tf', q: '應用階層閘道可透過代理程式作為內外部通訊的中介。', ans: 'T', exp: '應用階層閘道（Application-level Gateway）即透過 Proxy 代理程式代理內外部連線並檢查應用層內容。' },
+      { id: 65, type: 'tf', q: '雙介面防禦主機透過兩個網路介面分別連接內外部網路。', ans: 'T', exp: '雙介面防禦主機（Dual-homed Bastion Host）具備兩張網路介面卡，分別連接內部與外部網路，並關閉直接轉送以強化隔離。' },
+      { id: 66, type: 'tf', q: 'NAT 隱藏內部位址的功能等同於對封包內容進行加密。', ans: 'F', exp: 'NAT 僅轉換網路位址與埠號，並未對封包酬載內容進行加密保護。' },
+      { id: 67, type: 'tf', q: 'IPS 的防護功能包括依安全策略即時阻斷攻擊性流量。', ans: 'T', exp: '入侵防禦系統（IPS）採串接（Inline）部署，除偵測外亦可依安全策略即時攔截與阻斷惡意流量。' },
+      { id: 68, type: 'tf', q: 'Ad Hoc 模式可讓無線裝置不透過 AP 而直接連接。', ans: 'T', exp: 'Ad Hoc（IBSS）模式允許無線裝置之間以點對點方式直接通訊，不需經過 AP。' },
+      { id: 69, type: 'tf', q: '主動式 RFID 標籤不需要任何內部電源即可自主發送訊號。', ans: 'F', exp: '主動式 RFID 標籤內建電池以主動發送訊號；不需內部電源的是被動式標籤。' },
+      { id: 70, type: 'tf', q: 'NFC 的短距離特性並不表示完全沒有竊聽風險。', ans: 'T', exp: '即使 NFC 有效通訊距離極短，在特定高增益天線或近距離環境下仍存在被竊聽的風險，敏感交易仍需加密。' },
+      { id: 71, type: 'tf', q: '無線感測網路的多跳傳輸允許遠端節點經由中間節點傳遞資料。', ans: 'T', exp: '受限於節點電量與傳輸半徑，無線感測網路常透過多跳（Multi-hop）由中繼節點接力轉送至 Sink Node。' },
+      { id: 72, type: 'tf', q: '路由迴圈攻擊會使封包更快抵達目的地。', ans: 'F', exp: '路由迴圈攻擊會導致封包在節點間無限繞行、延遲甚至無法抵達目的地，並消耗大量電力與頻寬。' },
+      { id: 73, type: 'tf', q: '訊息驗證碼可取代加密，單獨保證感測資料的機密性。', ans: 'F', exp: '訊息驗證碼（MAC）僅能驗證資料完整性與來源真實性，無法隱藏明文內容，不能取代加密提供機密性。' },
+      { id: 74, type: 'tf', q: 'GSM 的 HLR 儲存本籍註冊用戶的相關資料。', ans: 'T', exp: '本籍位置記錄器（HLR）負責長期儲存所屬門號用戶的訂閱資料與目前所在區域資訊。' },
+      { id: 75, type: 'tf', q: 'LTE 的核心網稱為 BSS。', ans: 'F', exp: 'LTE 的核心網稱為 EPC（Evolved Packet Core）；BSS 為 GSM 的基地台子系統。' },
+      { id: 76, type: 'tf', q: '3G 的 USIM 與行動設備可執行不同的密碼機制。', ans: 'T', exp: '3G 架構將認證演算法與金鑰置於 USIM 中執行，與行動設備（ME）的無線介面加解密機制分離，彼此可執行不同密碼機制。' },
+      { id: 77, type: 'tf', q: 'LTE 的所有安全金鑰用途完全相同，不需區分保護層級。', ans: 'F', exp: 'LTE 採用階層式金鑰衍生架構，針對 NAS、RRC 控制面與 User Plane 資料面各自區分加密與完整性保護金鑰。' },
+      { id: 78, type: 'tf', q: '5G 的應用域安全旨在支援用戶域與提供者域的應用程式安全交換資料。', ans: 'T', exp: '依 3GPP 5G 安全架構定義，應用域安全（Application Domain Security）旨在確保用戶端與服務提供者端應用程式之間的安全資料交換。' },
+      { id: 79, type: 'tf', q: '車載通訊系統只需要資料機密性，不需要可用性與完整性。', ans: 'F', exp: '車載通訊直接攸關行車安全，防範訊息竄改（完整性）與訊號干擾中斷（可用性）往往比機密性更為關鍵。' },
+      { id: 80, type: 'tf', q: '雲端運算的服務模式包括 IaaS、PaaS 和 SaaS。', ans: 'T', exp: 'IaaS（基礎設施即服務）、PaaS（平台即服務）與 SaaS（軟體即服務）為雲端運算三大標準服務模式。' },
+      { id: 81, type: 'tf', q: 'IoT 僅支援人與人之間的連線，不包含物件與物件。', ans: 'F', exp: '物聯網（IoT）的核心正是實現人與物、物與物（M2M）之間的互聯與資料交換。' },
+      { id: 82, type: 'tf', q: 'Chord 的路由表更新可能受到惡意節點竄改。', ans: 'T', exp: '分散式架構中若缺乏驗證機制，惡意節點可能散布錯誤路由資訊（Routing Table Poisoning），干擾 Chord 的 Finger Table 更新。' },
+      { id: 83, type: 'tf', q: '使用 SaaS 後便不需要管理資料存取權限。', ans: 'F', exp: '依雲端責任共擔模型，使用 SaaS 時企業仍須管理內部帳號權限、角色配置與資料存取控制。' },
+      { id: 84, type: 'tf', q: '先進讀錶系統（AMI）可將智慧電錶的資料傳回電錶資訊管理系統。', ans: 'T', exp: 'AMI（Advanced Metering Infrastructure）具備雙向通訊能力，能定期將智慧電錶量測數據回傳至電錶資訊管理系統（MDMS）。' },
+      { id: 85, type: 'tf', q: '區塊鏈的時間戳記用於記錄區塊產生的時間。', ans: 'T', exp: '區塊標頭中的時間戳記（Timestamp）用於記錄該區塊建立的時間，有助於維持區塊順序與難度調整。' },
+      { id: 86, type: 'tf', q: '私有鏈的所有節點都必須擁有不受限制的存取權限。', ans: 'F', exp: '私有鏈通常由單一組織控制，對節點的加入、讀取與寫入皆設有嚴格的權限控管。' },
+      { id: 87, type: 'tf', q: 'DPoS 可透過投票選出代表參與區塊產生。', ans: 'T', exp: '委託權益證明（DPoS）由持幣者投票選出一定數量的代表節點（見證人），輪流負責驗證交易與產生區塊。' },
+      { id: 88, type: 'tf', q: '比特幣使用地址進行交易，代表公開交易紀錄無法被追蹤分析。', ans: 'F', exp: '比特幣屬於假名制（Pseudonymous）而非完全匿名，所有交易紀錄皆公開於帳本上，可透過鏈上關聯分析追蹤金流。' },
+      { id: 89, type: 'tf', q: '智慧合約即使部署於區塊鏈，仍可能包含程式漏洞。', ans: 'T', exp: '智慧合約本質上仍是程式碼，若撰寫不當（如重入攻擊、整數溢位等缺陷），部署後仍可能遭攻擊者利用。' },
+      { id: 90, type: 'tf', q: 'Web 3.0 的去中心化設計可以完全消除社交工程及釣魚風險。', ans: 'F', exp: '去中心化架構無法阻止攻擊者透過假網站或釣魚手法誘騙使用者簽署惡意交易或洩漏助記詞。' },
+      { id: 91, type: 'tf', q: '一個資料表可以包含多筆資料錄。', ans: 'T', exp: '關聯式資料庫中，一個資料表（Table）由多個欄位組成，可儲存多筆資料錄（Record / Row）。' },
+      { id: 92, type: 'tf', q: '大數據只能包含結構化資料，不能包含非結構化資料。', ans: 'F', exp: '大數據涵蓋結構化、半結構化（如 JSON/XML）與非結構化資料（如影像、語音、純文字）。' },
+      { id: 93, type: 'tf', q: '限制查詢法可拒絕可能危及個人資料隱私的統計查詢。', ans: 'T', exp: '限制查詢法（Query Restriction）透過檢查查詢條件與結果筆數門檻，拒絕可能推算出個人資訊的統計查詢。' },
+      { id: 94, type: 'tf', q: '模型完成訓練後，在結果驗證階段仍可能受到對抗樣本威脅。', ans: 'T', exp: '對抗樣本（Adversarial Examples）可在模型訓練完成後的推論／驗證階段，透過微調輸入特徵誘使模型做出錯誤判斷。' },
+      { id: 95, type: 'tf', q: '聯邦式學習的核心概念是將所有參與者的原始資料集中到單一機器。', ans: 'F', exp: '聯邦式學習強調「資料不動、模型動」，各參與者保留原始資料於本地，不集中至單一伺服器。' },
+      { id: 96, type: 'tf', q: 'AI 系統的公平性及偽造資訊問題不屬於 AI 倫理考量。', ans: 'F', exp: '演算法偏見／公平性、可解釋性及生成式偽造資訊（如 Deepfake）皆為 AI 倫理與治理的核心議題。' },
+      { id: 97, type: 'tf', q: 'Level 0 包含實際執行製造流程的實體設備。', ans: 'T', exp: 'Purdue 模型中，Level 0 為實體製程層，包含馬達、閥門、感測器與致動器等實際執行製造動作的設備。' },
+      { id: 98, type: 'tf', q: '工業控制設備的舊版作業系統不可能存在安全漏洞。', ans: 'F', exp: '工控環境常因設備長生命週期而使用停止支援的舊版作業系統，反而更容易累積未修補的已知安全漏洞。' },
+      { id: 99, type: 'tf', q: '設備白名單可作為防止未授權裝置發動網路流量攻擊的措施之一。', ans: 'T', exp: '透過白名單機制僅允許已驗證授權的設備連入與通訊，可有效阻絕未授權或偽冒裝置發動攻擊。' },
+      { id: 100, type: 'tf', q: '工控設備的韌體更新來自供應商時，就不必驗證更新來源或內容。', ans: 'F', exp: '為防範供應鏈攻擊或更新檔於傳輸過程中遭竄改，即使標稱來自供應商，仍須驗證數位簽章與雜湊完整性。' }
+    ];
+
+    // 2. LocalStorage 鍵名與狀態管理
+    const STORAGE_KEYS = {
+      WRONG: 'infosec_100_wrong_ids',
+      BOOKMARK: 'infosec_100_bookmark_ids',
+      THEME: 'infosec_100_theme'
+    };
+
+    let state = {
+      view: 'home',            // 'home' | 'quiz' | 'result'
+      quizMode: 'practice',    // 'practice' | 'exam'
+      sessionQuestions: [],    // 當前測驗題目陣列
+      currentIndex: 0,         // 目前題目索引
+      answers: {},             // { [questionId]: 'A' | 'B' | 'C' | 'D' | 'T' | 'F' }
+      wrongIds: new Set(),     // 錯題本 ID 集合
+      bookmarkIds: new Set(),  // 收藏 ID 集合
+      timerSeconds: 0,
+      timerInterval: null,
+      sessionWrongIds: []      // 本次結算答錯的題目 ID
+    };
+
+    // 3. 初始化
+    function init() {
+      // 載入主題
+      const savedTheme = localStorage.getItem(STORAGE_KEYS.THEME);
+      if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+      }
+
+      // 載入錯題本與收藏
+      try {
+        const w = JSON.parse(localStorage.getItem(STORAGE_KEYS.WRONG) || '[]');
+        const b = JSON.parse(localStorage.getItem(STORAGE_KEYS.BOOKMARK) || '[]');
+        state.wrongIds = new Set(Array.isArray(w) ? w : []);
+        state.bookmarkIds = new Set(Array.isArray(b) ? b : []);
+      } catch (e) {
+        state.wrongIds = new Set();
+        state.bookmarkIds = new Set();
+      }
+
+      updateHomeCounts();
+      window.addEventListener('keydown', handleKeydown);
+    }
+
+    function saveWrongIds() {
+      localStorage.setItem(STORAGE_KEYS.WRONG, JSON.stringify([...state.wrongIds]));
+      updateHomeCounts();
+    }
+
+    function saveBookmarkIds() {
+      localStorage.setItem(STORAGE_KEYS.BOOKMARK, JSON.stringify([...state.bookmarkIds]));
+      updateHomeCounts();
+    }
+
+    function updateHomeCounts() {
+      document.getElementById('homeWrongCount').textContent = `${state.wrongIds.size} 題`;
+      document.getElementById('homeBookmarkCount').textContent = `${state.bookmarkIds.size} 題`;
+      document.getElementById('cardWrongBadge').textContent = `${state.wrongIds.size} 題`;
+      document.getElementById('cardBookmarkBadge').textContent = `${state.bookmarkIds.size} 題`;
+    }
+
+    // 4. 主題切換
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem(STORAGE_KEYS.THEME, isDark ? 'dark' : 'light');
+    }
+
+    // 5. 通知 Toast 與自訂確認視窗
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2200);
+    }
+
+    let modalCallback = null;
+    function openModal(title, message, onConfirm) {
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalMessage').textContent = message;
+      modalCallback = onConfirm;
+      document.getElementById('confirmModal').classList.remove('hidden');
+      document.getElementById('confirmModal').classList.add('flex');
+      document.getElementById('modalConfirmBtn').onclick = () => {
+        closeModal();
+        if (modalCallback) modalCallback();
+      };
+    }
+
+    function closeModal() {
+      document.getElementById('confirmModal').classList.add('hidden');
+      document.getElementById('confirmModal').classList.remove('flex');
+      modalCallback = null;
+    }
+
+    // 6. 首頁控制
+    function setQuizMode(mode) {
+      state.quizMode = mode;
+      const pBtn = document.getElementById('modePracticeBtn');
+      const eBtn = document.getElementById('modeExamBtn');
+      const activeCls = 'bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm';
+      const inactiveCls = 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white';
+      if (mode === 'practice') {
+        pBtn.className = `px-4 py-1.5 rounded-lg text-sm font-medium transition ${activeCls}`;
+        eBtn.className = `px-4 py-1.5 rounded-lg text-sm font-medium transition ${inactiveCls}`;
+      } else {
+        eBtn.className = `px-4 py-1.5 rounded-lg text-sm font-medium transition ${activeCls}`;
+        pBtn.className = `px-4 py-1.5 rounded-lg text-sm font-medium transition ${inactiveCls}`;
+      }
+    }
+
+    function shuffleArray(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function startQuiz(scope) {
+      let pool = [];
+      if (scope === 'all') pool = [...QUESTIONS];
+      else if (scope === 'mcq') pool = QUESTIONS.filter(q => q.type === 'mcq');
+      else if (scope === 'tf') pool = QUESTIONS.filter(q => q.type === 'tf');
+      else if (scope === 'wrong') pool = QUESTIONS.filter(q => state.wrongIds.has(q.id));
+      else if (scope === 'bookmark') pool = QUESTIONS.filter(q => state.bookmarkIds.has(q.id));
+
+      if (pool.length === 0) {
+        showToast(scope === 'wrong' ? '目前沒有錯題紀錄！' : '目前沒有收藏題目！');
+        return;
+      }
+
+      if (document.getElementById('shuffleToggle').checked) {
+        pool = shuffleArray(pool);
+      }
+
+      state.sessionQuestions = pool;
+      state.currentIndex = 0;
+      state.answers = {};
+      state.timerSeconds = 0;
+      startTimer();
+      switchView('quiz');
+      renderQuestion();
+      renderNavGrid();
+      updateQuizHeader();
+    }
+
+    function confirmClearWrong() {
+      if (state.wrongIds.size === 0) return showToast('錯題本已經是空的');
+      openModal('清空錯題本', '確定要清除所有已記錄的錯題嗎？', () => {
+        state.wrongIds.clear();
+        saveWrongIds();
+        showToast('已清空錯題本');
+      });
+    }
+
+    function confirmClearBookmarks() {
+      if (state.bookmarkIds.size === 0) return showToast('收藏夾已經是空的');
+      openModal('清空收藏', '確定要清除所有收藏的題目嗎？', () => {
+        state.bookmarkIds.clear();
+        saveBookmarkIds();
+        showToast('已清空收藏夾');
+      });
+    }
+
+    // 7. 視圖切換與計時器
+    function switchView(viewName) {
+      state.view = viewName;
+      document.getElementById('homeView').classList.toggle('hidden', viewName !== 'home');
+      document.getElementById('quizView').classList.toggle('hidden', viewName !== 'quiz');
+      document.getElementById('resultView').classList.toggle('hidden', viewName !== 'result');
+      document.getElementById('homeHeaderBtn').classList.toggle('hidden', viewName === 'home');
+      document.getElementById('mobileNavBtn').classList.toggle('hidden', viewName !== 'quiz');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function goHome() {
+      stopTimer();
+      updateHomeCounts();
+      switchView('home');
+    }
+
+    function confirmReturnHome() {
+      if (state.view === 'quiz' && Object.keys(state.answers).length > 0) {
+        openModal('返回首頁', '確定要離開目前的測驗嗎？尚未交卷的進度將不會保留。', goHome);
+      } else {
+        goHome();
+      }
+    }
+
+    function startTimer() {
+      stopTimer();
+      updateTimerDisplay();
+      state.timerInterval = setInterval(() => {
+        state.timerSeconds++;
+        updateTimerDisplay();
+      }, 1000);
+    }
+
+    function stopTimer() {
+      if (state.timerInterval) {
+        clearInterval(state.timerInterval);
+        state.timerInterval = null;
+      }
+    }
+
+    function formatTime(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function updateTimerDisplay() {
+      document.getElementById('timerText').textContent = formatTime(state.timerSeconds);
+    }
+
+    // 8. 渲染題目與互動
+    function renderQuestion() {
+      const q = state.sessionQuestions[state.currentIndex];
+      if (!q) return;
+
+      document.getElementById('currentQIndexText').textContent = state.currentIndex + 1;
+      document.getElementById('totalQCountText').textContent = state.sessionQuestions.length;
+      document.getElementById('qOrigIdBadge').textContent = `題庫 #${q.id}`;
+      document.getElementById('qTypeBadge').textContent = q.type === 'mcq' ? '單選題' : '是非題';
+      document.getElementById('qTypeBadge').className = q.type === 'mcq'
+        ? 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-blue-50 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300'
+        : 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-teal-50 text-teal-700 dark:bg-teal-900/40 dark:text-teal-300';
+
+      document.getElementById('questionText').textContent = q.q;
+      updateBookmarkBtnUI(q.id);
+
+      const container = document.getElementById('optionsContainer');
+      container.innerHTML = '';
+
+      const userAns = state.answers[q.id];
+      const showResult = state.quizMode === 'practice' && userAns !== undefined;
+
+      const choices = q.type === 'mcq'
+        ? q.options.map((text, i) => ({ key: ['A', 'B', 'C', 'D'][i], label: text, hint: i + 1 }))
+        : [
+            { key: 'T', label: '正確 (True)', hint: 'T / 1' },
+            { key: 'F', label: '錯誤 (False)', hint: 'F / 2' }
+          ];
+
+      choices.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        let baseCls = 'w-full text-left p-4 rounded-xl border-2 transition flex items-center gap-3.5 group ';
+
+        if (!showResult) {
+          if (userAns === opt.key) {
+            baseCls += 'border-indigo-600 bg-indigo-50 dark:bg-indigo-900/30 dark:border-indigo-500 text-indigo-900 dark:text-indigo-100';
+          } else {
+            baseCls += 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/50 hover:border-indigo-400 dark:hover:border-indigo-500 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-100';
+          }
+        } else {
+          if (opt.key === q.ans) {
+            baseCls += 'border-emerald-500 bg-emerald-50 dark:bg-emerald-900/25 text-emerald-900 dark:text-emerald-100';
+          } else if (userAns === opt.key && opt.key !== q.ans) {
+            baseCls += 'border-rose-500 bg-rose-50 dark:bg-rose-900/25 text-rose-900 dark:text-rose-100';
+          } else {
+            baseCls += 'border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/40 text-slate-400 dark:text-slate-500';
+          }
+        }
+
+        btn.className = baseCls;
+        btn.onclick = () => selectAnswer(opt.key);
+
+        let keyBadgeCls = 'w-8 h-8 rounded-lg flex items-center justify-center text-sm font-bold shrink-0 border ';
+        if (!showResult) {
+          keyBadgeCls += userAns === opt.key
+            ? 'bg-indigo-600 text-white border-indigo-600'
+            : 'bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-600 group-hover:bg-indigo-100 group-hover:text-indigo-700';
+        } else if (opt.key === q.ans) {
+          keyBadgeCls += 'bg-emerald-500 text-white border-emerald-500';
+        } else if (userAns === opt.key) {
+          keyBadgeCls += 'bg-rose-500 text-white border-rose-500';
+        } else {
+          keyBadgeCls += 'bg-slate-100 dark:bg-slate-800 text-slate-400 border-slate-200 dark:border-slate-700';
+        }
+
+        btn.innerHTML = `
+          <span class="${keyBadgeCls}">${opt.key}</span>
+          <span class="flex-1 text-sm sm:text-base font-medium leading-snug">${opt.label}</span>
+          <span class="hidden sm:inline text-[11px] font-mono opacity-40">${opt.hint}</span>
+        `;
+        container.appendChild(btn);
+      });
+
+      // 詳解區顯示邏輯
+      const expBox = document.getElementById('explanationBox');
+      if (showResult) {
+        const isCorrect = userAns === q.ans;
+        expBox.classList.remove('hidden');
+        expBox.className = isCorrect
+          ? 'mt-6 p-4 sm:p-5 rounded-xl border border-emerald-200 dark:border-emerald-800/60 bg-emerald-50/70 dark:bg-emerald-950/30 fade-in'
+          : 'mt-6 p-4 sm:p-5 rounded-xl border border-rose-200 dark:border-rose-800/60 bg-rose-50/70 dark:bg-rose-950/30 fade-in';
+        document.getElementById('expStatusIcon').textContent = isCorrect ? '✅' : '❌';
+        document.getElementById('expStatusText').textContent = isCorrect
+          ? '回答正確！'
+          : `回答錯誤，正確答案為 (${q.ans})`;
+        document.getElementById('expStatusText').className = isCorrect
+          ? 'text-emerald-700 dark:text-emerald-300'
+          : 'text-rose-700 dark:text-rose-300';
+        document.getElementById('explanationText').textContent = q.exp;
+      } else {
+        expBox.classList.add('hidden');
+      }
+
+      // 控制按鈕狀態
+      document.getElementById('prevBtn').disabled = state.currentIndex === 0;
+      const isLast = state.currentIndex === state.sessionQuestions.length - 1;
+      document.getElementById('nextBtn').textContent = isLast ? '前往交卷 →' : '下一題 →';
+
+      renderNavGrid();
+      updateQuizHeader();
+    }
+
+    function selectAnswer(key) {
+      const q = state.sessionQuestions[state.currentIndex];
+      if (!q) return;
+
+      // 練習模式已答題者不重複覆寫
+      if (state.quizMode === 'practice' && state.answers[q.id] !== undefined) return;
+
+      state.answers[q.id] = key;
+
+      if (state.quizMode === 'practice') {
+        if (key === q.ans) {
+          // 若答對且在錯題本中，保留或移除視需求；此處自動從錯題本移除
+          if (state.wrongIds.has(q.id)) {
+            state.wrongIds.delete(q.id);
+            saveWrongIds();
+          }
+        } else {
+          state.wrongIds.add(q.id);
+          saveWrongIds();
+        }
+      }
+
+      renderQuestion();
+    }
+
+    function toggleBookmarkCurrent() {
+      const q = state.sessionQuestions[state.currentIndex];
+      if (!q) return;
+      if (state.bookmarkIds.has(q.id)) {
+        state.bookmarkIds.delete(q.id);
+        showToast('已取消收藏');
+      } else {
+        state.bookmarkIds.add(q.id);
+        showToast('已加入收藏 ⭐');
+      }
+      saveBookmarkIds();
+      updateBookmarkBtnUI(q.id);
+      renderNavGrid();
+    }
+
+    function updateBookmarkBtnUI(qId) {
+      const isSaved = state.bookmarkIds.has(qId);
+      const btn = document.getElementById('bookmarkBtn');
+      const icon = document.getElementById('bookmarkIcon');
+      const txt = document.getElementById('bookmarkText');
+      if (isSaved) {
+        btn.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition border-amber-400 bg-amber-50 dark:bg-amber-900/30 text-amber-600 dark:text-amber-300';
+        icon.setAttribute('fill', 'currentColor');
+        txt.textContent = '已收藏';
+      } else {
+        btn.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-amber-50 dark:hover:bg-amber-900/20';
+        icon.setAttribute('fill', 'none');
+        txt.textContent = '收藏';
+      }
+    }
+
+    function updateQuizHeader() {
+      const total = state.sessionQuestions.length;
+      const answered = Object.keys(state.answers).length;
+      const pct = Math.round(((state.currentIndex + 1) / total) * 100);
+      document.getElementById('progressBar').style.width = `${pct}%`;
+      document.getElementById('answeredCountText').textContent = answered;
+      document.getElementById('quizModeBadge').textContent = state.quizMode === 'practice' ? '練習模式' : '模擬考模式';
+
+      const accWrapper = document.getElementById('liveAccuracyWrapper');
+      if (state.quizMode === 'practice') {
+        accWrapper.classList.remove('hidden');
+        let correct = 0;
+        state.sessionQuestions.forEach(q => {
+          if (state.answers[q.id] === q.ans) correct++;
+        });
+        const acc = answered > 0 ? Math.round((correct / answered) * 100) : 0;
+        document.getElementById('liveAccuracyText').textContent = `${acc}%`;
+      } else {
+        accWrapper.classList.add('hidden');
+      }
+    }
+
+    function renderNavGrid() {
+      const grid = document.getElementById('questionNavGrid');
+      grid.innerHTML = '';
+      state.sessionQuestions.forEach((q, idx) => {
+        const btn = document.createElement('button');
+        const userAns = state.answers[q.id];
+        const isCurrent = idx === state.currentIndex;
+        const isBookmarked = state.bookmarkIds.has(q.id);
+
+        let cls = 'relative h-9 rounded-lg text-xs font-bold transition flex items-center justify-center border ';
+        if (userAns !== undefined) {
+          if (state.quizMode === 'practice') {
+            cls += userAns === q.ans
+              ? 'bg-emerald-500 text-white border-emerald-600'
+              : 'bg-rose-500 text-white border-rose-600';
+          } else {
+            cls += 'bg-indigo-600 text-white border-indigo-700';
+          }
+        } else {
+          cls += 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700';
+        }
+        if (isCurrent) cls += ' ring-2 ring-indigo-500 ring-offset-2 dark:ring-offset-slate-900';
+
+        btn.className = cls;
+        btn.innerHTML = `${idx + 1}${isBookmarked ? '<span class="absolute -top-1 -right-1 text-[10px] text-amber-400 drop-shadow">★</span>' : ''}`;
+        btn.onclick = () => {
+          state.currentIndex = idx;
+          renderQuestion();
+          if (window.innerWidth < 1024) toggleMobileNav(false);
+        };
+        grid.appendChild(btn);
+      });
+    }
+
+    function toggleMobileNav(force) {
+      const panel = document.getElementById('navPanel');
+      if (typeof force === 'boolean') {
+        panel.classList.toggle('hidden', !force);
+      } else {
+        panel.classList.toggle('hidden');
+      }
+    }
+
+    function prevQuestion() {
+      if (state.currentIndex > 0) {
+        state.currentIndex--;
+        renderQuestion();
+      }
+    }
+
+    function nextQuestion() {
+      if (state.currentIndex < state.sessionQuestions.length - 1) {
+        state.currentIndex++;
+        renderQuestion();
+      } else {
+        confirmSubmitQuiz();
+      }
+    }
+
+    // 9. 鍵盤快捷鍵
+    function handleKeydown(e) {
+      if (state.view !== 'quiz') return;
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+
+      const q = state.sessionQuestions[state.currentIndex];
+      if (!q) return;
+      const key = e.key.toUpperCase();
+
+      if (q.type === 'mcq') {
+        if (key === '1' || key === 'A') selectAnswer('A');
+        else if (key === '2' || key === 'B' && e.shiftKey) selectAnswer('B');
+        else if (key === '2') selectAnswer('B');
+        else if (key === '3' || key === 'C') selectAnswer('C');
+        else if (key === '4' || key === 'D') selectAnswer('D');
+      } else {
+        if (key === '1' || key === 'T') selectAnswer('T');
+        else if (key === '2' || key === 'F') selectAnswer('F');
+      }
+
+      if (key === 'B' && !e.shiftKey) toggleBookmarkCurrent();
+      else if (e.key === 'ArrowRight' || e.key === 'Enter') nextQuestion();
+      else if (e.key === 'ArrowLeft') prevQuestion();
+    }
+
+    // 10. 交卷與結算
+    function confirmSubmitQuiz() {
+      const total = state.sessionQuestions.length;
+      const answered = Object.keys(state.answers).length;
+      const msg = answered < total
+        ? `尚有 ${total - answered} 題未作答，確定要現在交卷結算嗎？`
+        : '已完成所有題目，確定要交卷結算嗎？';
+      openModal('交卷確認', msg, finishQuiz);
+    }
+
+    function finishQuiz() {
+      stopTimer();
+      const total = state.sessionQuestions.length;
+      let correct = 0;
+      state.sessionWrongIds = [];
+
+      state.sessionQuestions.forEach(q => {
+        const userAns = state.answers[q.id];
+        if (userAns === q.ans) {
+          correct++;
+          if (state.quizMode === 'exam' && state.wrongIds.has(q.id)) {
+            state.wrongIds.delete(q.id);
+          }
+        } else {
+          state.sessionWrongIds.push(q.id);
+          state.wrongIds.add(q.id);
+        }
+      });
+      saveWrongIds();
+
+      const wrong = total - correct;
+      const acc = total > 0 ? Math.round((correct / total) * 100) : 0;
+
+      document.getElementById('resScore').textContent = `${correct} / ${total}`;
+      document.getElementById('resCorrect').textContent = correct;
+      document.getElementById('resWrong').textContent = wrong;
+      document.getElementById('resAccuracy').textContent = `${acc}%`;
+      document.getElementById('resTime').textContent = formatTime(state.timerSeconds);
+      document.getElementById('resultIcon').textContent = acc >= 80 ? '🏆' : acc >= 60 ? '👍' : '💪';
+      document.getElementById('resultSubtitle').textContent = acc >= 80 ? '表現非常優異，保持下去！' : acc >= 60 ? '已經及格囉，再針對錯題加強就更穩了。' : '別灰心，把錯題本複習一遍就能大幅進步！';
+
+      document.getElementById('retryWrongBtn').classList.toggle('hidden', state.sessionWrongIds.length === 0);
+      document.getElementById('reviewListContainer').classList.add('hidden');
+      switchView('result');
+    }
+
+    function retrySessionWrong() {
+      const pool = QUESTIONS.filter(q => state.sessionWrongIds.includes(q.id));
+      if (pool.length === 0) return;
+      state.sessionQuestions = pool;
+      state.currentIndex = 0;
+      state.answers = {};
+      state.timerSeconds = 0;
+      state.quizMode = 'practice';
+      startTimer();
+      switchView('quiz');
+      renderQuestion();
+      renderNavGrid();
+      updateQuizHeader();
+    }
+
+    function toggleReviewList() {
+      const box = document.getElementById('reviewListContainer');
+      const isHidden = box.classList.contains('hidden');
+      box.classList.toggle('hidden');
+      if (isHidden) {
+        renderReviewList('all');
+        box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    function renderReviewList(filter) {
+      const container = document.getElementById('reviewItems');
+      container.innerHTML = '';
+
+      state.sessionQuestions.forEach((q, idx) => {
+        const userAns = state.answers[q.id];
+        const isCorrect = userAns === q.ans;
+        if (filter === 'wrong' && isCorrect) return;
+
+        const card = document.createElement('div');
+        card.className = `bg-white dark:bg-slate-900 rounded-xl border p-4 sm:p-5 ${isCorrect ? 'border-emerald-200 dark:border-emerald-900/50' : 'border-rose-200 dark:border-rose-900/50'}`;
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-2 mb-2">
+            <span class="text-xs font-bold ${isCorrect ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">
+              ${isCorrect ? '✅ 答對' : '❌ 答錯 / 未答'} ｜ 第 ${idx + 1} 題 (題庫 #${q.id})
+            </span>
+            <span class="text-xs text-slate-500">
+              您的答案：<strong>${userAns || '未答'}</strong> ｜ 正確答案：<strong class="text-emerald-600 dark:text-emerald-400">${q.ans}</strong>
+            </span>
+          </div>
+          <p class="text-sm sm:text-base font-semibold text-slate-900 dark:text-white mb-2">${q.q}</p>
+          <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-slate-800/60 p-3 rounded-lg">
+            <strong>詳解：</strong>${q.exp}
+          </p>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    // 啟動應用
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
